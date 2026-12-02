@@ -35,6 +35,7 @@ class SimulateSerializer(serializers.Serializer):
 
 
 class OrderCreateView(APIView):
+    schema_serializer = OrderCreateSerializer
     permission_classes = [IsAuthenticatedApi]
 
     def post(self, request):
@@ -48,6 +49,7 @@ class OrderCreateView(APIView):
 
 
 class OrderSimulateView(APIView):
+    schema_serializer = SimulateSerializer
     permission_classes = [IsAuthenticatedApi]
 
     def post(self, request, order_id):

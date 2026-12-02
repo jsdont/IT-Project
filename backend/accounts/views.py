@@ -13,6 +13,7 @@ from .serializers import AuthorProfileSerializer, LoginSerializer, RegisterSeria
 
 
 class RegisterView(APIView):
+    schema_serializer = RegisterSerializer
     authentication_classes = []
     permission_classes = []
 
@@ -36,6 +37,7 @@ class RegisterView(APIView):
 
 
 class LoginView(APIView):
+    schema_serializer = LoginSerializer
     authentication_classes = []
     permission_classes = []
 
@@ -69,6 +71,7 @@ class MeView(APIView):
 
 
 class AuthorProfileView(APIView):
+    schema_serializer = AuthorProfileSerializer
     permission_classes = [IsAuthor]
 
     def _profile(self, user):

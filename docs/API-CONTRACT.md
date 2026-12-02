@@ -294,3 +294,17 @@
 | 24 | POST | /books/{id}/translation-requests/ | 🔑 | US-10A | BE-15 | FE-13 |
 | 25 | GET | /books/{id}/demand/ | 🔓 | US-10B | BE-16 | FE-14 |
 | 26 | GET | /author/books/{id}/stats/ | ✍️ | US-11 (R2) | BE-20 | FE-17 |
+
+## Implementation notes (BE-19 reconciliation with the code)
+
+The code matches the contract above. Behaviour the contract leaves open, as implemented:
+
+- `GET /books/?q=` longer than 100 characters → 400 `VALIDATION_ERROR` (`details.q`).
+- `POST /orders/` by the book's own author → 409 `ALREADY_OWNED` (authors already read their books without buying).
+- `POST /orders/{id}/simulate/` with any `result` other than `success` / `failure` / `cancelled` → 400 `VALIDATION_ERROR`.
+- `GET /reader/{id}/progress/` with no saved progress → 200 with the literal body `null`.
+- `BookOpenEvent` is not recorded when the author opens their own book (so US-11 counts readers only).
+- `POST /books/{id}/translation-requests/` with an unknown language code → 400 `VALIDATION_ERROR` (`details.language`).
+- A stale token on a public `GET` makes DRF answer 401 `AUTH_REQUIRED`; the frontend then drops the token and retries
+  the request anonymously once (only private screens redirect to `login.html?next=`).
+- OpenAPI: `/api/schema/` and Swagger UI at `/api/docs/` (request bodies from the serializers; responses as above).
