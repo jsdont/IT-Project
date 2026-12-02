@@ -1,3 +1,4 @@
+from django.http import JsonResponse
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -70,7 +71,9 @@ class ReaderProgressView(APIView):
     def get(self, request, book_id):
         load_reader_book(request.user, book_id)
         p = ReadingProgress.objects.filter(user=request.user, book_id=book_id).first()
-        return Response(progress_json(p) if p else None)
+        if p is None:
+            return JsonResponse(None, safe=False)  # literal JSON `null` (DRF renders None as an empty body)
+        return Response(progress_json(p))
 
     def put(self, request, book_id):
         rb = load_reader_book(request.user, book_id)
