@@ -403,3 +403,21 @@ table.table {
     grid-template-columns: 220px 1fr;
   }
 }
+
+/* Sample (FE-07) */
+.sample-text {
+  max-width: 70ch;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.sample-text .seg + .seg {
+  margin-top: var(--space-4);
+}
+
+.lock {
+  max-width: 70ch;
+  margin-top: var(--space-5);
+  text-align: center;
+}
