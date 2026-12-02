@@ -1,471 +1,361 @@
-// US-08 reader (settings, progress) and US-09 language switch on the same segment (plan §6.3, §6.4).
-import { api, getToken } from "../api.js";
-import { requireAuth } from "../auth.js";
-import { API_BASE, USE_MOCKS, href } from "../config.js";
-import { debounce, el, langName, param, renderError, renderLoading, toast } from "../ui.js";
+import { api } from "../api.js";
+import { getUser, requireAuth } from "../auth.js";
+import { USE_DEMO, href } from "../config.js";
+import { rememberReaderEdit } from "../demo/reader-recovery.js";
+import { renderDemand } from "../demand.js";
+import { el, langName, renderEmpty, renderError, renderLoading, toast } from "../ui.js";
 
-const DEFAULT_SETTINGS = { font_family: "serif", font_size: 18, theme: "light", line_height: "1.60" };
-const FONTS = { serif: "var(--font-serif)", sans: "var(--font-sans)", mono: "var(--font-mono)" };
-const SETTINGS_KEY = "mb_reader_settings";
-
-const bar = document.getElementById("reader-bar");
-const main = document.getElementById("main");
-const statusLine = document.getElementById("reader-status");
-const bookId = param("book");
-
-const state = {
-  book: null, // GET /books/{id}/
-  lang: null, // language currently on screen
-  editions: {}, // lang -> content response (cache)
-  anchorKey: null, // first visible segment (§6.3 p.1)
-  settings: { ...DEFAULT_SETTINGS, ...readCachedSettings() },
-  savedKey: null, // last progress sent to the server
+const byId = (id) => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const bookId = query.get("book");
+const readerPath = `/reader/${encodeURIComponent(bookId)}/`;
+const defaults = { font_family: "serif", font_size: 18, line_height: "1.60", theme: "light" };
+const fonts = {
+  serif: 'Georgia, Cambria, "Times New Roman", serif',
+  sans: 'system-ui, "Segoe UI", Arial, sans-serif',
+  mono: 'ui-monospace, Consolas, "Courier New", monospace',
 };
+const languageSelect = byId("language");
+const article = byId("passages");
+const editions = new Map();
+const loadingEditions = new Map();
+let book;
+let current;
+let settings = { ...defaults };
+let anchorKey = null;
+let observer;
+let scrollFrame;
+let switchVersion = 0;
+let flashTimer;
+let ready = false;
 
-let observer = null;
-let langSelect = null;
-let panel = null;
-
-applySettings(state.settings);
-if (requireAuth(null, main)) open();
-
-/* ---------- opening (§6.4) ---------- */
-async function open() {
-  if (!bookId) return renderError(main, { message: "No book selected." });
-  const stop = renderLoading(main, 8);
-  try {
-    const [settings, progress, book] = await Promise.all([
-      api.get("/reader/settings/").catch(() => null),
-      api.get(`/reader/${bookId}/progress/`).catch(() => null), // NOT_OWNED surfaces via content below
-      api.get(`/books/${bookId}/`),
-    ]);
-    state.book = book;
-    if (settings) {
-      state.settings = { ...DEFAULT_SETTINGS, ...settings };
-      cacheSettings();
-      applySettings(state.settings);
-    }
-    document.title = `${book.title} · Reader`;
-
-    const urlLang = param("lang");
-    let lang = urlLang || progress?.language || book.original_language;
-    let content;
+// Serialize debounced writes so a slow, older save cannot overwrite the latest passage or settings.
+function savesFor(path, delay, label) {
+  const demoOwner = USE_DEMO && getUser()?.id;
+  let pending = null;
+  let timer;
+  let active = false;
+  async function flush() {
+    clearTimeout(timer);
+    if (active || !pending) return;
+    const edit = pending;
+    pending = null;
+    active = true;
     try {
-      content = await loadEdition(lang);
-    } catch (err) {
-      if (err.code !== "EDITION_NOT_FOUND") throw err;
-      toast(`No ${langName(lang)} edition — opening the original.`, "info");
-      lang = book.original_language;
-      content = await loadEdition(lang);
-    }
-    stop();
-    renderBar();
-    renderText(content);
-
-    const hashKey = decodeURIComponent((location.hash.match(/^#seg=(.+)$/) || [])[1] || "");
-    const target = [hashKey, progress?.segment_key].find((k) => k && hasKey(content, k));
-    if (target) scrollToKey(target, false);
-    state.savedKey = progress ? `${progress.language}:${progress.segment_key}` : null;
-    updateUrl();
-    prefetchEditions();
-  } catch (err) {
-    stop();
-    if (err.code === "NOT_OWNED") return renderNotOwned();
-    renderBarMinimal();
-    renderError(main, err, open);
-  }
-}
-
-async function loadEdition(lang) {
-  if (state.editions[lang]) return state.editions[lang];
-  const content = await api.get(`/reader/${bookId}/content/?lang=${encodeURIComponent(lang)}`);
-  state.editions[content.language] = content;
-  return content;
-}
-
-function prefetchEditions() {
-  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
-  idle(async () => {
-    for (const ed of state.book.editions) {
-      if (!state.editions[ed.language]) await loadEdition(ed.language).catch(() => {});
-    }
-  });
-}
-
-const hasKey = (content, key) => content.segments.some((s) => s.key === key);
-
-/* ---------- rendering ---------- */
-function renderNotOwned() {
-  renderBarMinimal();
-  main.replaceChildren(
-    el("div", { class: "state" }, [
-      el("h1", {}, "You don't own this book"),
-      el("p", {}, "Buy it once to read every language edition."),
-      el("a", { class: "btn btn-primary", href: href(`book.html?id=${bookId}#buy`) }, "Buy"),
-      el("a", { class: "btn", href: href(`sample.html?id=${bookId}`) }, "Read sample"),
-    ]),
-  );
-  statusLine.textContent = "";
-}
-
-function renderBarMinimal() {
-  bar.replaceChildren(el("a", { class: "btn btn-link", href: href("library.html") }, "← Library"));
-}
-
-function renderBar() {
-  langSelect = el("select", { id: "reader-lang", class: "input", "aria-label": "Language (Alt+L)" }, [
-    ...state.book.editions.map((e) => el("option", { value: e.language }, e.language_name)),
-    ...state.book.missing_languages.map((m) => el("option", { value: m.language, disabled: true }, missingLabel(m))),
-  ]);
-  langSelect.addEventListener("change", () => switchLanguage(langSelect.value));
-
-  const aa = el("button", { class: "btn", type: "button", "aria-expanded": "false", "aria-controls": "settings-panel", title: "Text settings" }, "Aa");
-  panel = buildSettingsPanel();
-  aa.addEventListener("click", () => togglePanel(aa));
-
-  let req = null;
-  if (state.book.missing_languages.length) {
-    req = el("button", { class: "btn", type: "button", "aria-expanded": "false", "aria-controls": "request-panel", title: "Request a translation" }, [
-      el("span", { "aria-hidden": "true" }, "＋"),
-      el("span", { class: "hide-narrow" }, " Request translation"),
-      el("span", { class: "visually-hidden show-narrow-sr" }, "Request translation"),
-    ]);
-    requestPanel = el("div", { id: "request-panel", class: "settings-panel", role: "dialog", "aria-label": "Request a translation", hidden: true });
-    req.addEventListener("click", () => toggleRequestPanel(req));
-    renderRequestPanel();
-  }
-
-  bar.replaceChildren(...[
-    el("a", { class: "btn btn-link", href: href("library.html"), "aria-label": "Back to library" }, ["←", el("span", { class: "hide-narrow" }, " Library")]),
-    el("span", { class: "reader-title", title: state.book.title }, state.book.title),
-    el("label", { for: "reader-lang", class: "visually-hidden" }, "Language"),
-    langSelect,
-    req,
-    aa,
-    panel,
-    requestPanel,
-  ].filter(Boolean));
-}
-
-/* ---------- translation demand in the reader (US-10A, US-10B) ---------- */
-let requestPanel = null;
-
-function missingLabel(m) {
-  return `${m.language_name} — Unavailable · ${m.request_count} ${m.request_count === 1 ? "request" : "requests"}`;
-}
-
-function renderRequestPanel() {
-  requestPanel.replaceChildren(
-    el("p", { class: "muted" }, "Not available yet. Tell the author you want it — the text you are reading stays on screen."),
-    ...state.book.missing_languages.map((m) =>
-      el("div", { class: "stack", style: "margin-bottom:var(--space-3)" }, [
-        el("div", {}, [el("strong", {}, m.language_name), " · ",
-          el("span", { class: "demand-count", "aria-live": "polite" }, `${m.request_count} ${m.request_count === 1 ? "reader wants" : "readers want"} this`)]),
-        m.requested_by_me
-          ? el("button", { class: "btn", type: "button", disabled: true }, "Requested ✓")
-          : el("button", { class: "btn btn-primary", type: "button", onclick: (e) => requestTranslation(m, e.currentTarget) },
-              `Request ${m.language_name} translation`),
-      ]),
-    ),
-  );
-}
-
-async function requestTranslation(m, btn) {
-  btn.disabled = true;
-  try {
-    const res = await api.post(`/books/${bookId}/translation-requests/`, { language: m.language });
-    m.requested_by_me = true;
-    m.request_count = res.request_count;
-    try {
-      for (const d of await api.get(`/books/${bookId}/demand/`)) {
-        const x = state.book.missing_languages.find((y) => y.language === d.language);
-        if (x) Object.assign(x, d);
+      await api.put(path, edit.body, { keepalive: true, demoReaderOwner: edit.owner });
+    } catch (error) {
+      if (!pending) {
+        pending = edit;
+        toast(`Could not save ${label}. ${error.message}`, "error");
+        active = false;
+        return;
       }
-    } catch {
-      /* keep the POST's numbers */
     }
-    for (const x of state.book.missing_languages) {
-      const opt = langSelect.querySelector(`option[value="${x.language}"]`);
-      if (opt) opt.textContent = missingLabel(x);
-    }
-    renderRequestPanel();
-    requestPanel.querySelector("button")?.focus();
-    toast(res.created ? "Request saved — thank you!" : "You have already requested this translation.", "success");
-  } catch (err) {
-    btn.disabled = false;
-    toast(err.code === "LANGUAGE_AVAILABLE" ? "This language is already available." : err.message, "error");
+    active = false;
+    if (pending) void flush();
   }
-}
-
-function toggleRequestPanel(button, force) {
-  const open = force ?? requestPanel.hidden;
-  if (open && panel && !panel.hidden) togglePanel(bar.querySelector('[aria-controls="settings-panel"]'), false);
-  requestPanel.hidden = !open;
-  button.setAttribute("aria-expanded", String(open));
-  if (open) requestPanel.querySelector("button:not([disabled])")?.focus();
-  else button.focus();
-}
-
-function renderText(content) {
-  state.lang = content.language;
-  if (langSelect) langSelect.value = content.language;
-  document.documentElement.lang = content.language;
-  const article = el("article", { class: "reader-text", lang: content.language, "aria-label": content.edition_title || state.book.title },
-    content.segments.map((s) =>
-      el("section", { class: "seg", id: `seg-${s.key}`, dataset: { key: s.key, order: s.order } },
-        s.text.split(/\n\n+/).map((p) => el("p", {}, p))),
-    ),
-  );
-  const alert = main.querySelector(".reader-alert");
-  main.replaceChildren(...[alert, article].filter(Boolean));
-  observeAnchors(article);
-  if (!state.anchorKey || !hasKey(content, state.anchorKey)) state.anchorKey = content.segments[0]?.key || null;
-  updateStatus();
-}
-
-/* ---------- anchor tracking (§6.3 p.1) ---------- */
-function observeAnchors(article) {
-  if (observer) observer.disconnect();
-  const visible = new Set();
-  observer = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target));
-      const first = [...article.children].find((s) => visible.has(s));
-      if (first && first.dataset.key !== state.anchorKey) {
-        state.anchorKey = first.dataset.key;
-        updateStatus();
-        updateUrl();
-        saveProgressSoon();
+  return {
+    set(body, immediate = false) {
+      const recorded = demoOwner && rememberReaderEdit(demoOwner, path, body);
+      pending = { body: { ...body }, owner: recorded ? demoOwner : null };
+      clearTimeout(timer);
+      if (immediate) void flush();
+      else timer = setTimeout(flush, delay);
+    },
+    onExit() {
+      clearTimeout(timer);
+      if (pending) {
+        // Start the actual keepalive fetch inside the lifecycle event, before the document goes away.
+        const edit = pending;
+        pending = null;
+        void api.put(path, edit.body, { keepalive: true, demoReaderOwner: edit.owner }).catch(() => {});
       }
     },
-    { rootMargin: "-64px 0px -60% 0px" },
-  );
-  [...article.children].forEach((s) => observer.observe(s));
+  };
+}
+const saveProgress = savesFor(readerPath + "progress/", 1500, "your reading position");
+const saveSettings = savesFor("/reader/settings/", 500, "your reading settings");
+
+function normalizeSettings(value = {}) {
+  const family = Object.hasOwn(fonts, value.font_family) ? value.font_family : defaults.font_family;
+  const size = Number(value.font_size);
+  const height = Number(value.line_height);
+  return {
+    font_family: family,
+    font_size: Number.isInteger(size) && size >= 14 && size <= 28 ? size : defaults.font_size,
+    line_height: height >= 1.2 && height <= 2 ? height.toFixed(2) : defaults.line_height,
+    theme: ["light", "sepia", "dark"].includes(value.theme) ? value.theme : defaults.theme,
+  };
 }
 
-/** Same rule as the observer, computed synchronously (IO callbacks can lag behind a fast scroll). */
-function measureAnchor() {
-  const top = 64;
-  const bottom = window.innerHeight * 0.4;
-  const segs = document.querySelectorAll(".reader-text .seg");
-  for (const s of segs) {
-    const r = s.getBoundingClientRect();
-    if (r.bottom > top && r.top < bottom) return s.dataset.key;
+function applySettings(value) {
+  settings = normalizeSettings(value);
+  const page = document.body;
+  page.classList.remove("theme-light", "theme-sepia", "theme-dark");
+  page.classList.add("theme-" + settings.theme);
+  page.style.setProperty("--reader-font", fonts[settings.font_family]);
+  page.style.setProperty("--reader-size", settings.font_size + "px");
+  page.style.setProperty("--reader-lh", settings.line_height);
+  byId("font-family").value = settings.font_family;
+  byId("font-size").value = settings.font_size + " px";
+  byId("smaller").disabled = settings.font_size <= 14;
+  byId("larger").disabled = settings.font_size >= 28;
+  byId("line-height").value = settings.line_height;
+  byId("line-value").value = settings.line_height;
+  document.querySelector(`input[name="theme"][value="${settings.theme}"]`).checked = true;
+}
+function changeSettings(change) {
+  applySettings({ ...settings, ...change });
+  try { localStorage.setItem("mb_reader_settings", JSON.stringify(settings)); } catch { /* storage unavailable */ }
+  saveSettings.set(settings);
+}
+
+function showNotice(message, retry) {
+  const box = byId("switch-error");
+  box.replaceChildren(el("span", {}, message));
+  if (retry) box.append(el("button", { type: "button", onclick: retry }, "Retry"));
+  box.append(el("button", { type: "button", "aria-label": "Dismiss message", onclick: () => { box.hidden = true; } }, "×"));
+  box.hidden = false;
+}
+
+async function getEdition(language) {
+  if (editions.has(language)) return editions.get(language);
+  if (!loadingEditions.has(language)) {
+    const load = api.get(`${readerPath}content/?lang=${encodeURIComponent(language)}`).then((data) => {
+      editions.set(data.language, data);
+      return data;
+    }).finally(() => loadingEditions.delete(language));
+    loadingEditions.set(language, load);
   }
-  return state.anchorKey;
+  return loadingEditions.get(language);
 }
 
-function updateStatus() {
-  const content = state.editions[state.lang];
-  if (!content) return;
-  const seg = content.segments.find((s) => s.key === state.anchorKey);
-  const n = seg ? content.segments.indexOf(seg) + 1 : 1;
-  statusLine.textContent = `Segment ${n} / ${content.segments.length} · ${langName(state.lang)}`;
+function languageOptions(missing) {
+  const available = current.available_languages.map((code) => el("option", { value: code }, langName(code)));
+  const unavailable = missing.map((item) => el("option", { value: item.language, disabled: true },
+    `${item.language_name || langName(item.language)} · Unavailable · ${item.request_count} requests`));
+  languageSelect.replaceChildren(...available, ...unavailable);
+  languageSelect.value = current.language;
+  byId("demand-button").hidden = byId("footer-demand").hidden = !missing.length;
 }
 
-function updateUrl() {
-  const key = state.anchorKey ? `#seg=${encodeURIComponent(state.anchorKey)}` : "";
-  const extra = USE_MOCKS && param("mock") ? "&mock=1" : "";
-  history.replaceState(null, "", `?book=${bookId}&lang=${state.lang}${extra}${key}`);
+function recordAnchor(key, immediate = false) {
+  if (!key || (!immediate && key === anchorKey)) return;
+  const index = current.segments.findIndex((segment) => segment.key === key);
+  if (index < 0) return;
+  anchorKey = key;
+  const count = current.segments.length;
+  byId("position-label").textContent = `Segment ${index + 1} / ${count}`;
+  byId("position-meter").max = count;
+  byId("position-meter").value = index + 1;
+  byId("prev-segment").disabled = index === 0;
+  byId("next-segment").disabled = index + 1 === count;
+  const url = new URL(location.href);
+  url.searchParams.set("lang", current.language);
+  url.hash = new URLSearchParams({ seg: key }).toString();
+  history.replaceState(history.state, "", url);
+  saveProgress.set({ language: current.language, segment_key: key }, immediate);
 }
 
-function scrollToKey(key, flash = true) {
-  const node = document.getElementById(`seg-${key}`);
-  if (!node) return;
-  node.scrollIntoView({ block: "start" });
-  state.anchorKey = key;
-  updateStatus();
-  if (flash) {
-    node.classList.add("seg--flash");
-    setTimeout(() => node.classList.remove("seg--flash"), 1500);
+// Select the first passage beginning in the observation band. A long passage spanning the whole
+// band stays active until the following one reaches it. Binary search also handles book-length text.
+function visibleKey() {
+  if (!article.children.length) return null;
+  const segments = article.children;
+  let left = 0;
+  let right = segments.length;
+  while (left < right) {
+    const middle = (left + right) >>> 1;
+    if (segments[middle].getBoundingClientRect().top < 63) left = middle + 1;
+    else right = middle;
+  }
+  const next = segments[left];
+  if (next && next.getBoundingClientRect().top <= Math.max(65, innerHeight * .4)) return next.dataset.key;
+  return segments[Math.max(0, left - 1)].dataset.key;
+}
+function trackScroll() {
+  if (!ready || scrollFrame) return;
+  scrollFrame = requestAnimationFrame(() => {
+    scrollFrame = 0;
+    if (ready) recordAnchor(visibleKey());
+  });
+}
+
+function drawEdition(edition) {
+  observer?.disconnect();
+  current = edition;
+  article.lang = edition.language;
+  const nodes = edition.segments.map((segment) => el("section", {
+    class: "seg", id: "seg-" + segment.key, dataset: { key: segment.key },
+  }, [
+    el("div", { class: "segment-label", lang: "en" }, `Segment ${segment.order}`),
+    el("p", {}, segment.text),
+  ]));
+  article.replaceChildren(...nodes);
+  byId("book-title").textContent = edition.edition_title || book.title;
+  byId("book-title").lang = edition.language;
+  byId("bar-title").textContent = edition.edition_title || book.title;
+  byId("bar-title").lang = edition.language;
+  byId("edition-caption").textContent = `${langName(edition.language)} · ${edition.segments.length} ${edition.segments.length === 1 ? "segment" : "segments"}`;
+  document.title = `${edition.edition_title || book.title} · Reader`;
+  languageSelect.value = edition.language;
+  if (observer) nodes.forEach((node) => observer.observe(node));
+}
+
+function scrollToKey(key, highlight = false) {
+  const segment = document.getElementById("seg-" + key);
+  if (!segment) return;
+  segment.scrollIntoView({ block: "start", behavior: "instant" });
+  if (highlight) {
+    clearTimeout(flashTimer);
+    article.querySelector(".seg--flash")?.classList.remove("seg--flash");
+    segment.classList.add("seg--flash");
+    flashTimer = setTimeout(() => segment.classList.remove("seg--flash"), 1500);
   }
 }
 
-/* ---------- language switch (§6.3 p.2) ---------- */
-let switching = false;
-async function switchLanguage(to) {
-  const from = state.lang;
-  if (to === from || switching) return;
-  switching = true;
-  const key = (state.anchorKey = measureAnchor());
-  const t0 = performance.now();
-  langSelect.disabled = true;
+async function switchTo(target) {
+  const version = ++switchVersion;
+  const started = performance.now();
+  const from = current.language;
+  if (from === target || !anchorKey) {
+    languageSelect.removeAttribute("aria-busy");
+    return;
+  }
+  const key = visibleKey() || anchorKey;
+  byId("switch-error").hidden = true;
+  languageSelect.setAttribute("aria-busy", "true");
   try {
-    let content = state.editions[to];
-    let present;
-    if (content) {
-      present = hasKey(content, key);
-    } else {
-      try {
-        await api.get(`/reader/${bookId}/segments/${encodeURIComponent(key)}/?lang=${encodeURIComponent(to)}`);
-        present = true;
-      } catch (err) {
-        if (err.code !== "SEGMENT_NOT_FOUND") throw err;
-        present = false;
-      }
-      if (present) content = await loadEdition(to);
-    }
-
-    if (!present) {
-      showAlignmentError(to);
-      langSelect.value = from;
+    const next = await getEdition(target);
+    if (version !== switchVersion) return;
+    if (next.language !== target || !next.segments.some((segment) => segment.key === key)) {
+      showNotice(`Alignment error: this passage is missing in ${langName(target)}. You stay on the current text.`);
       return;
     }
-    clearAlignmentError();
-    renderText(content);
+    drawEdition(next);
     scrollToKey(key, true);
-    updateUrl();
-    saveProgressNow();
-  } catch (err) {
-    langSelect.value = from;
-    toast(err.message, "error");
+    recordAnchor(key, true);
+    await new Promise(requestAnimationFrame);
+    const elapsed = Math.round(performance.now() - started);
+    console.info("[switch]", from, target, key, elapsed + "ms");
+    if (elapsed > 2000) toast("Language switching took longer than two seconds.", "info");
+  } catch (error) {
+    if (version !== switchVersion) return;
+    if (error.code === "SEGMENT_NOT_FOUND") {
+      showNotice(`Alignment error: this passage is missing in ${langName(target)}. You stay on the current text.`);
+    } else {
+      showNotice(error.message, () => switchTo(target));
+    }
   } finally {
-    const ms = Math.round(performance.now() - t0);
-    console.info("[switch]", from, to, key, `${ms}ms`);
-    if (ms > 2000) toast(`Switching took ${(ms / 1000).toFixed(1)} s`, "error");
-    langSelect.disabled = false;
-    langSelect.focus();
-    switching = false;
+    if (version === switchVersion) {
+      languageSelect.value = current.language;
+      languageSelect.removeAttribute("aria-busy");
+    }
   }
 }
 
-function showAlignmentError(lang) {
-  clearAlignmentError();
-  main.prepend(
-    el("div", { class: "banner banner-error reader-alert", role: "alert" }, [
-      `Alignment error: this passage is missing in ${langName(lang)}. You stay on the current text. `,
-      el("button", { class: "btn btn-link", type: "button", onclick: clearAlignmentError }, "Dismiss"),
-    ]),
-  );
+function step(direction) {
+  const index = current.segments.findIndex((segment) => segment.key === anchorKey);
+  const target = current.segments[index + direction];
+  if (target) {
+    scrollToKey(target.key);
+    recordAnchor(target.key);
+  }
 }
 
-function clearAlignmentError() {
-  main.querySelector(".reader-alert")?.remove();
-}
-
-/* ---------- progress (§6.4) ---------- */
-function progressBody() {
-  return { language: state.lang, segment_key: state.anchorKey };
-}
-
-async function saveProgressNow() {
-  if (!state.anchorKey || !state.lang) return;
-  const sig = `${state.lang}:${state.anchorKey}`;
-  if (sig === state.savedKey) return;
+async function start() {
+  if (!requireAuth()) return;
+  const state = byId("load-state");
+  if (!bookId) {
+    renderEmpty(state, "Choose a book from your library to start reading.", { href: href("library.html"), label: "My library" });
+    return;
+  }
+  const cancelLoading = renderLoading(state);
   try {
-    await api.put(`/reader/${bookId}/progress/`, progressBody());
-    state.savedKey = sig;
-  } catch {
-    /* retried on the next anchor change */
+    const [profile, progress, detail] = await Promise.all([
+      api.get("/reader/settings/"), api.get(readerPath + "progress/"), api.get(`/books/${encodeURIComponent(bookId)}/`),
+    ]);
+    book = detail;
+    applySettings(profile);
+    try { localStorage.setItem("mb_reader_settings", JSON.stringify(settings)); } catch { /* storage unavailable */ }
+    const targetLanguage = query.get("lang") || progress?.language || book.original_language;
+    let edition;
+    try {
+      edition = await getEdition(targetLanguage);
+    } catch (error) {
+      if (error.code !== "EDITION_NOT_FOUND" || targetLanguage === book.original_language) throw error;
+      edition = await getEdition(book.original_language);
+      toast("That edition is unavailable. Showing the original edition.", "info");
+    }
+    if (!edition.segments.length) {
+      renderEmpty(state, "This edition has no passages yet.", { href: href(`book.html?id=${encodeURIComponent(bookId)}`), label: "Book details" });
+      return;
+    }
+    const initialKey = new URLSearchParams(location.hash.slice(1)).get("seg") || progress?.segment_key;
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(trackScroll, { rootMargin: "-64px 0px -60% 0px" });
+    }
+    state.replaceChildren();
+    byId("reading").hidden = byId("reader-footer").hidden = byId("tools").hidden = false;
+    byId("author-name").textContent = book.author_name;
+    drawEdition(edition);
+    languageOptions(book.missing_languages || []);
+    if (book.missing_languages?.length) {
+      void renderDemand(byId("demand-list"), bookId, book.missing_languages, languageOptions);
+    }
+    const found = edition.segments.some((segment) => segment.key === initialKey);
+    if (found) scrollToKey(initialKey);
+    ready = true;
+    recordAnchor(found ? initialKey : edition.segments[0].key);
+    const prefetch = () => edition.available_languages.filter((code) => code !== edition.language)
+      .forEach((code) => { void getEdition(code).catch(() => {}); });
+    if ("requestIdleCallback" in window) window.requestIdleCallback(prefetch, { timeout: 700 });
+    else setTimeout(prefetch, 0);
+  } catch (error) {
+    if (error.code === "NOT_OWNED") {
+      renderEmpty(state, "You don't own this book.", { href: href(`book.html?id=${encodeURIComponent(bookId)}#buy`), label: "Buy" });
+    } else {
+      renderError(state, error, start);
+    }
+  } finally {
+    cancelLoading();
   }
 }
 
-const saveProgressSoon = debounce(saveProgressNow, 1500);
-
+try { applySettings(JSON.parse(localStorage.getItem("mb_reader_settings")) || defaults); }
+catch { applySettings(defaults); }
+languageSelect.addEventListener("change", () => switchTo(languageSelect.value));
+byId("type-button").addEventListener("click", () => byId("settings-dialog").showModal());
+for (const id of ["demand-button", "footer-demand"]) {
+  byId(id).addEventListener("click", () => byId("demand-dialog").showModal());
+}
+document.querySelectorAll("dialog").forEach((dialog) => {
+  dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+});
+byId("font-family").addEventListener("change", (event) => changeSettings({ font_family: event.target.value }));
+byId("smaller").addEventListener("click", () => changeSettings({ font_size: settings.font_size - 1 }));
+byId("larger").addEventListener("click", () => changeSettings({ font_size: settings.font_size + 1 }));
+byId("line-height").addEventListener("input", (event) => changeSettings({ line_height: event.target.value }));
+document.querySelectorAll('input[name="theme"]').forEach((input) =>
+  input.addEventListener("change", () => changeSettings({ theme: input.value })));
+byId("prev-segment").addEventListener("click", () => step(-1));
+byId("next-segment").addEventListener("click", () => step(1));
+document.addEventListener("keydown", (event) => {
+  if (ready && event.altKey && event.key.toLowerCase() === "l" && !document.querySelector("dialog[open]")) {
+    event.preventDefault();
+    languageSelect.focus();
+  }
+});
+window.addEventListener("scroll", trackScroll, { passive: true });
+window.addEventListener("resize", trackScroll);
 window.addEventListener("pagehide", () => {
-  if (USE_MOCKS || !state.anchorKey || !getToken()) return;
-  if (`${state.lang}:${state.anchorKey}` === state.savedKey) return;
-  fetch(`${API_BASE}/reader/${bookId}/progress/`, {
-    method: "PUT",
-    keepalive: true,
-    headers: { "Content-Type": "application/json", Authorization: `Token ${getToken()}` },
-    body: JSON.stringify(progressBody()),
-  });
+  if (ready) recordAnchor(visibleKey());
+  saveProgress.onExit();
+  saveSettings.onExit();
 });
-
-/* ---------- settings (§6.4) ---------- */
-function readCachedSettings() {
-  try {
-    return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {};
-  } catch {
-    return {};
-  }
-}
-
-function cacheSettings() {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
-}
-
-function applySettings(s) {
-  const body = document.body;
-  body.style.setProperty("--reader-font", FONTS[s.font_family] || FONTS.serif);
-  body.style.setProperty("--reader-size", `${s.font_size}px`);
-  body.style.setProperty("--reader-lh", String(Number(s.line_height)));
-  body.classList.remove("theme-sepia", "theme-dark");
-  if (s.theme !== "light") body.classList.add(`theme-${s.theme}`);
-  document.documentElement.classList.remove("pre-theme-sepia", "pre-theme-dark");
-}
-
-const pushSettings = debounce(async () => {
-  try {
-    await api.put("/reader/settings/", state.settings);
-  } catch (err) {
-    toast(err.message, "error");
-  }
-}, 500);
-
-function changeSetting(patch) {
-  const anchor = state.anchorKey;
-  Object.assign(state.settings, patch);
-  applySettings(state.settings);
-  cacheSettings();
-  pushSettings();
-  if (anchor) document.getElementById(`seg-${anchor}`)?.scrollIntoView({ block: "start" });
-  refreshPanel();
-}
-
-function buildSettingsPanel() {
-  const group = (legend, items) =>
-    el("fieldset", {}, [el("legend", {}, legend), el("div", { class: "seg-group" }, items)]);
-  const choice = (name, value, label) =>
-    el("button", { class: "btn", type: "button", dataset: { name, value }, onclick: () => changeSetting({ [name]: value }) }, label);
-
-  const sizeOut = el("output", { id: "size-out", "aria-live": "polite" });
-  const lh = el("input", { id: "lh", type: "range", min: "1.2", max: "2", step: "0.1" });
-  lh.addEventListener("input", () => changeSetting({ line_height: Number(lh.value).toFixed(2) }));
-
-  const p = el("div", { id: "settings-panel", class: "settings-panel", role: "dialog", "aria-label": "Text settings", hidden: true }, [
-    group("Font", [choice("font_family", "serif", "Serif"), choice("font_family", "sans", "Sans"), choice("font_family", "mono", "Mono")]),
-    group("Size", [
-      el("button", { class: "btn", type: "button", "aria-label": "Smaller text", onclick: () => changeSetting({ font_size: Math.max(14, state.settings.font_size - 2) }) }, "A−"),
-      sizeOut,
-      el("button", { class: "btn", type: "button", "aria-label": "Larger text", onclick: () => changeSetting({ font_size: Math.min(28, state.settings.font_size + 2) }) }, "A+"),
-    ]),
-    group("Theme", [choice("theme", "light", "Light"), choice("theme", "sepia", "Sepia"), choice("theme", "dark", "Dark")]),
-    el("fieldset", {}, [el("legend", {}, el("label", { for: "lh" }, "Line height")), lh]),
-  ]);
-  p._refs = { sizeOut, lh };
-  return p;
-}
-
-function refreshPanel() {
-  if (!panel) return;
-  panel.querySelectorAll("button[data-name]").forEach((b) => {
-    b.setAttribute("aria-pressed", String(String(state.settings[b.dataset.name]) === b.dataset.value));
-  });
-  panel._refs.sizeOut.textContent = `${state.settings.font_size}px`;
-  panel._refs.lh.value = String(Number(state.settings.line_height));
-}
-
-function togglePanel(button, force) {
-  const open = force ?? panel.hidden;
-  if (open && requestPanel && !requestPanel.hidden) toggleRequestPanel(bar.querySelector('[aria-controls="request-panel"]'), false);
-  panel.hidden = !open;
-  button.setAttribute("aria-expanded", String(open));
-  if (open) {
-    refreshPanel();
-    panel.querySelector("button")?.focus();
-  } else button.focus();
-}
-
-/* ---------- keyboard (§6.3 p.5) ---------- */
-document.addEventListener("keydown", (e) => {
-  if (e.altKey && (e.key === "l" || e.key === "L" || e.code === "KeyL")) {
-    e.preventDefault();
-    langSelect?.focus();
-  } else if (e.key === "Escape" && panel && !panel.hidden) {
-    togglePanel(bar.querySelector('[aria-controls="settings-panel"]'), false);
-  } else if (e.key === "Escape" && requestPanel && !requestPanel.hidden) {
-    toggleRequestPanel(bar.querySelector('[aria-controls="request-panel"]'), false);
-  }
-});
+void start();

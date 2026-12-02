@@ -1,168 +1,122 @@
-/* Reader (FE-11, FE-12). Settings are applied through CSS variables on <body>. */
-
-body.reader-page {
-  --reader-font: var(--font-serif);
+.reading-room {
+  --paper: #fbf9f2;
+  --panel: #fffdf7;
+  --ink: #202e27;
+  --quiet: #586459;
+  --rule: #d8dbce;
+  --leaf: #24543d;
+  --wash: #e9ede1;
+  --mark: #b9d4a9;
+  --reader-font: Georgia, Cambria, serif;
   --reader-size: 18px;
   --reader-lh: 1.6;
-  --reader-bar-h: 56px;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
 }
-
-html.pre-theme-dark body {
-  background: #15181c;
+.reading-room.theme-sepia {
+  --paper: #f1e6ce; --panel: #faf0db; --ink: #372f21; --quiet: #665842;
+  --rule: #c9b99b; --leaf: #4f5530; --wash: #e3dbbb; --mark: #c5bc8b;
 }
-
-html.pre-theme-sepia body {
-  background: #f4ecd8;
+.reading-room.theme-dark {
+  --paper: #17241e; --panel: #202f27; --ink: #eeeee1; --quiet: #bdcbbd;
+  --rule: #465348; --leaf: #b4d3ab; --wash: #2b3b2f; --mark: #416344;
+  color-scheme: dark;
 }
-
+.reading-room [hidden] {display: none !important;}
+.reader-sr, .reader-skip:not(:focus) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.reader-skip:focus {position: fixed; top: 5px; left: 5px; z-index: 80; background: var(--panel); padding: 12px;}
+.reading-room button, .reading-room select {font: inherit; color: var(--ink);}
+.reading-room button {cursor: pointer;}
+.reading-room button:disabled {cursor: default;}
+.reading-room :focus-visible {outline: 3px solid var(--leaf); outline-offset: 3px;}
 .reader-bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  flex-wrap: nowrap; /* one row at 375 px too: the anchor math assumes a 56 px bar */
-  align-items: center;
-  gap: var(--space-2);
-  height: var(--reader-bar-h);
-  padding: 0 var(--space-3);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  height: 64px; position: sticky; inset-block-start: 0; z-index: 10;
+  background: var(--panel); border-bottom: 1px solid var(--rule);
 }
-
-.reader-bar .reader-title {
-  font-weight: 700;
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.reader-bar-inner {
+  max-width: 1180px; height: 100%; margin: auto; padding: 0 clamp(16px, 4vw, 52px);
+  display: flex; align-items: center; gap: clamp(10px, 2.5vw, 32px);
 }
-
-.reader-bar select,
-.reader-bar .btn {
-  min-height: 44px;
-  flex: 0 0 auto;
+.reader-back {
+  flex: none; color: var(--leaf); text-decoration: none; font-weight: 650; min-height: 44px;
+  display: inline-flex; gap: 7px; align-items: center;
 }
-
-.reader-bar select {
-  width: auto;
-  max-width: 11rem;
+.reader-back span {font-size: 1.2em;}
+.reader-bar-title {
+  color: var(--quiet); font: italic 1rem Georgia, serif;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-
-@media (min-width: 600px) {
-  .reader-bar {
-    padding: 0 var(--space-4);
-    gap: var(--space-3);
-  }
+.reader-tools {margin-left: auto; display: flex; align-items: center; gap: 8px;}
+.reader-tools select, .reader-type-button, .reader-setting select, .reader-stepper button {
+  padding: 6px 10px; border-radius: 7px; border: 1px solid var(--rule);
+  background-color: var(--panel); min-height: 40px; width: auto;
 }
-
-.reader-main {
-  max-width: 72ch;
-  margin: 0 auto;
-  padding: var(--space-5) var(--space-4) 100vh; /* lets the last segment scroll to the top */
+.reader-tools select {max-width: min(35vw, 230px); text-overflow: ellipsis;}
+button.reader-type-button {font: 600 1.05rem Georgia, serif; color: var(--leaf); min-width: 42px;}
+.reader-main {width: min(100%, 860px); margin: auto; padding: 0 clamp(20px, 6vw, 75px);}
+.reader-book-heading {padding: clamp(32px, 7vw, 84px) 0 clamp(24px, 4vw, 46px); border-bottom: 1px solid var(--rule);}
+.reader-caption, .segment-label {color: var(--quiet); font: 650 .72rem/1.4 var(--font-sans, system-ui); letter-spacing: .12em; text-transform: uppercase;}
+.reader-book-heading h1 {color: var(--ink); font: 500 clamp(2.7rem, 6.4vw, 5.6rem)/1.02 Georgia, Cambria, serif; letter-spacing: -.055em; text-wrap: balance; overflow-wrap: anywhere; margin: 12px 0;}
+.reader-author {font: italic 1.1rem/1.5 Georgia, serif; color: var(--quiet); margin: 0;}
+.reader-book-heading button, .reader-request-short {
+  border: 0; color: var(--leaf); background: transparent; text-decoration: underline;
+  text-underline-offset: 4px; min-height: 42px; padding: 4px 1px; font-size: .85rem;
 }
-
-.reader-text {
-  font-family: var(--reader-font);
-  font-size: var(--reader-size);
-  line-height: var(--reader-lh);
+#passages {max-width: 68ch; margin: 0 auto; overflow-wrap: anywhere; font: var(--reader-size)/var(--reader-lh) var(--reader-font); color: var(--ink);}
+#passages .seg {position: relative; padding: 24px 0 12px; scroll-margin-top: 64px; border-bottom: 1px solid var(--rule);}
+#passages .seg:last-child {border-bottom: 0;}
+#passages .seg p {margin: 12px 0 15px; white-space: pre-wrap; color: var(--ink);}
+#passages .seg--flash {animation: passage-arrival 1.5s ease-out;}
+@keyframes passage-arrival {from {background: var(--mark);} to {background: transparent;}}
+@media (prefers-reduced-motion: reduce) {#passages .seg--flash {animation: none; box-shadow: -3px 0 var(--leaf);}}
+/* Even the final short passage can be aligned at the top and reopened in place. */
+#reading::after {content: ""; display: block; height: calc(100vh - 120px); height: calc(100svh - 120px); pointer-events: none;}
+.reader-footer {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 8; background: var(--panel);
+  border-top: 1px solid var(--rule); padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-
-.reader-text .seg {
-  scroll-margin-top: calc(var(--reader-bar-h) + 8px);
-  padding: var(--space-2) var(--space-3);
-  margin: 0 calc(-1 * var(--space-3)) var(--space-3);
-  border-radius: var(--radius-sm);
-  transition: background-color 0.6s ease;
+.reader-footer-inner {margin: auto; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2vw, 22px); padding: 0 12px;}
+.reader-footer button:not(.reader-request-short), .reader-dialog-heading button {
+  color: var(--leaf); border: 1px solid var(--rule); border-radius: 50%;
+  min-height: 36px; min-width: 36px; background: var(--panel); font-size: 1.1rem;
 }
-
-.reader-text .seg p:last-child {
-  margin-bottom: 0;
+.reader-footer button:disabled, .reader-stepper button:disabled {opacity: .45;}
+.reader-position {min-width: 84px; display: grid; gap: 4px; color: var(--quiet); font: 600 .78rem/1.25 var(--font-sans, system-ui); text-align: center;}
+.reader-position progress {display: block; width: 100%; height: 3px; border: 0; background: var(--rule); color: var(--leaf); accent-color: var(--leaf);}
+.reader-position progress::-webkit-progress-bar {background: var(--rule);}
+.reader-position progress::-webkit-progress-value {background: var(--leaf);}
+.reader-position progress::-moz-progress-bar {background: var(--leaf);}
+.reader-notices {position: fixed; z-index: 11; top: 70px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 28px));}
+#switch-error {display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid var(--quiet); border-radius: 8px; background: var(--panel); color: var(--ink); box-shadow: 0 4px 20px #1222191f;}
+#switch-error button {margin-left: auto; min-width: 36px; min-height: 36px; border: 0; background: none; font-size: 1.15rem;}
+#load-state:not(:empty) {padding: 38px 0;}
+.reader-dialog {
+  color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 14px;
+  width: min(400px, calc(100% - 28px)); max-height: 85vh; overflow: auto; padding: 24px; margin: auto;
 }
-
-.reader-text .seg--flash {
-  background: var(--accent-soft);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reader-text .seg {
-    transition: none;
-  }
-}
-
-.reader-status {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: var(--space-2) var(--space-4);
-  text-align: center;
-  font-size: 0.9rem;
-  color: var(--muted);
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-}
-
-.reader-alert {
-  position: sticky;
-  top: calc(var(--reader-bar-h) + 8px);
-  z-index: 10;
-}
-
-/* Settings panel */
-.settings-panel {
-  position: fixed;
-  top: calc(var(--reader-bar-h) + 4px);
-  right: var(--space-3);
-  left: var(--space-3);
-  z-index: 30;
-  max-width: 340px;
-  margin-left: auto;
-  padding: var(--space-4);
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-}
-
-.settings-panel[hidden] {
-  display: none;
-}
-
-.settings-panel fieldset {
-  border: 0;
-  padding: 0;
-  margin: 0 0 var(--space-4);
-}
-
-.settings-panel legend {
-  font-weight: 600;
-  margin-bottom: var(--space-2);
-}
-
-.seg-group {
-  display: flex;
-  gap: var(--space-1);
-  flex-wrap: wrap;
-}
-
-.seg-group .btn[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border-color: var(--accent);
-}
-
-.settings-panel input[type="range"] {
-  width: 100%;
-}
-
-@media (max-width: 479px) {
-  /* not enough room for a readable title next to the controls; the page <title> still names the book */
-  .reader-bar .reader-title {
-    flex: 1 1 0;
-    visibility: hidden;
-  }
+.reader-dialog::backdrop {background: rgba(15,29,22,.42);}
+.reader-dialog-heading {display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px;}
+.reader-dialog-heading h2 {font: 500 1.8rem/1.1 Georgia, serif; color: var(--ink); margin: 0;}
+.reader-setting {display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; border-top: 1px solid var(--rule);}
+.reader-stepper, .reader-spacing {display: flex; align-items: center; gap: 8px;}
+.reader-stepper button {min-width: 38px; font-size: 1.1rem;}
+.reader-stepper output {min-width: 40px; text-align: center;}
+.reader-spacing input {width: clamp(64px, 20vw, 100px); accent-color: var(--leaf);}
+.reader-theme-set {border: 0; border-top: 1px solid var(--rule); margin: 0; padding: 8px 0 0;}
+.reader-theme-set legend {padding: 4px 8px 4px 0;}
+.reader-themes {display: flex; justify-content: space-between; gap: 5px;}
+.reader-themes label {display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--rule); border-radius: 7px; padding: 7px; position: relative; cursor: pointer; color: var(--ink);}
+.reader-themes input {position: absolute; opacity: 0; width: 1px;}
+.reader-themes label:has(input:checked), .reader-themes label:has(input:focus-visible) {outline: 2px solid var(--leaf); outline-offset: 0; background: var(--wash);}
+.theme-dot {width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--quiet);}
+.theme-dot.light {background: #fbf9f2;} .theme-dot.sepia {background: #ebdbc0;} .theme-dot.dark {background: #17241e;}
+@media (max-width: 599px) {
+  .reader-bar-title {display: none;}
+  .reader-tools select {max-width: 45vw;}
+  .reader-dialog {padding: 18px;}
 }
 
 /* Short labels on phones; the full text stays available to screen readers */

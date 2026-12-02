@@ -1,0 +1,17 @@
+.account-layout {max-width:1010px;margin:clamp(24px,6vw,92px) auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:clamp(40px,10vw,140px);align-items:center}
+.account-panel {max-width:440px;width:100%}
+.account-panel h1 {font-size:clamp(2.4rem,5vw,4.2rem);margin-bottom:28px;letter-spacing:-.05em}
+.account-art {background:#dbdecf;min-height:420px;display:grid;place-items:center;padding:clamp(24px,4vw,50px);border-radius:3px}
+.account-art img {width:100%;max-width:235px;box-shadow:10px 16px 22px #26352338}
+.account-submit {width:100%;margin-top:4px}
+.account-switch {margin:18px 0 0;font-size:.94rem}
+.role-choice {display:flex;gap:22px;padding:8px 0 16px;border:0}
+.role-choice legend {font-weight:600;padding:0}
+.role-choice label {padding:5px 0;display:flex;gap:7px;align-items:center}
+.role-choice input {accent-color:var(--accent);width:17px;height:17px}
+.form-error:not(:empty) {color:var(--danger);margin-bottom:16px}
+.input-hint {font-size:.85rem;color:var(--muted);margin-top:-12px}
+.demo-logins {border-top:1px solid var(--border);margin-top:24px;padding-top:12px;font-size:.9rem}
+.demo-logins summary {cursor:pointer;color:var(--accent);padding:5px 0}
+.demo-logins p {margin:8px 0}
+@media(max-width:700px){.account-layout{display:block;margin:32px auto}.account-panel{margin:auto}.account-art{display:none}}

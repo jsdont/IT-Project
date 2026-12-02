@@ -4,21 +4,81 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reader · Multilingual Books</title>
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/reader.css">
-  <script>
-    // Apply the cached reader settings before first paint (no flash of the wrong theme).
-    try {
-      const s = JSON.parse(localStorage.getItem("mb_reader_settings") || "null");
-      if (s && ["sepia", "dark"].includes(s.theme)) document.documentElement.classList.add("pre-theme-" + s.theme);
-    } catch (e) {}
-  </script>
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/reader.css">
 </head>
-<body class="reader-page">
-  <header id="reader-bar" class="reader-bar"></header>
-  <main id="main" class="reader-main"></main>
-  <footer id="reader-status" class="reader-status" aria-live="polite"></footer>
-  <script type="module" src="js/pages/reader.js"></script>
+<body class="reading-room">
+  <a class="reader-skip" href="#main">Skip to book</a>
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <a class="reader-back" href="./library.html"><span aria-hidden="true">←</span> Library</a>
+      <span class="reader-bar-title" id="bar-title"></span>
+      <div id="tools" class="reader-tools" hidden>
+        <label for="language" class="reader-sr">Edition language</label>
+        <select id="language" title="Edition language (Alt+L)"></select>
+        <button id="type-button" class="reader-type-button" type="button" aria-label="Reading settings" title="Reading settings" aria-haspopup="dialog">Aa</button>
+      </div>
+    </div>
+  </header>
+  <div class="reader-notices"><div id="switch-error" role="alert" hidden></div></div>
+  <main id="main" class="reader-main" tabindex="-1">
+    <div id="load-state"></div>
+    <div id="reading" hidden>
+      <header class="reader-book-heading">
+        <div id="edition-caption" class="reader-caption"></div>
+        <h1 id="book-title"></h1>
+        <p id="author-name" class="reader-author"></p>
+        <button id="demand-button" type="button" aria-haspopup="dialog" hidden>Request translation</button>
+      </header>
+      <article id="passages" aria-labelledby="book-title"></article>
+    </div>
+  </main>
+  <footer id="reader-footer" class="reader-footer" hidden>
+    <div class="reader-footer-inner">
+      <button id="prev-segment" type="button" aria-label="Previous segment" title="Previous segment">←</button>
+      <div class="reader-position">
+        <span id="position-label"></span>
+        <progress id="position-meter" aria-label="Reading position" value="1" max="1"></progress>
+      </div>
+      <button id="next-segment" type="button" aria-label="Next segment" title="Next segment">→</button>
+      <button id="footer-demand" class="reader-request-short" type="button" aria-haspopup="dialog" hidden>Translations</button>
+    </div>
+  </footer>
+  <dialog id="settings-dialog" class="reader-dialog" aria-labelledby="settings-title">
+    <div class="reader-dialog-heading">
+      <h2 id="settings-title">Reading settings</h2>
+      <button type="button" data-close aria-label="Close reading settings">×</button>
+    </div>
+    <div class="reader-setting">
+      <label for="font-family">Typeface</label>
+      <select id="font-family"><option value="serif">Serif</option><option value="sans">Sans</option><option value="mono">Mono</option></select>
+    </div>
+    <div class="reader-setting">
+      <span id="size-label">Text size</span>
+      <div role="group" aria-labelledby="size-label" class="reader-stepper">
+        <button type="button" id="smaller" aria-label="Decrease text size">−</button>
+        <output id="font-size" aria-live="polite">18 px</output>
+        <button type="button" id="larger" aria-label="Increase text size">+</button>
+      </div>
+    </div>
+    <div class="reader-setting">
+      <label for="line-height">Line spacing</label>
+      <div class="reader-spacing"><input id="line-height" type="range" min="1.20" max="2.00" step=".01" value="1.60"><output id="line-value" for="line-height">1.60</output></div>
+    </div>
+    <fieldset class="reader-theme-set">
+      <legend>Page theme</legend>
+      <div class="reader-themes">
+        <label><input type="radio" name="theme" value="light"><span class="theme-dot light"></span>Light</label>
+        <label><input type="radio" name="theme" value="sepia"><span class="theme-dot sepia"></span>Sepia</label>
+        <label><input type="radio" name="theme" value="dark"><span class="theme-dot dark"></span>Dark</label>
+      </div>
+    </fieldset>
+  </dialog>
+  <dialog id="demand-dialog" class="reader-dialog" aria-labelledby="demand-title">
+    <div class="reader-dialog-heading"><h2 id="demand-title">Translation requests</h2><button type="button" data-close aria-label="Close translation requests">×</button></div>
+    <div id="demand-list"></div>
+  </dialog>
+  <script type="module" src="./js/pages/reader.js"></script>
 </body>
 </html>

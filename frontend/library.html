@@ -6,10 +6,15 @@
   <title>My library · Multilingual Books</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/catalog.css">
 </head>
 <body>
+  <a class="shelf-skip" href="#main">Skip to content</a>
   <header id="site-header"></header>
-  <main id="main" class="container"></main>
+  <main id="main" class="container shelf-page">
+    <header class="catalog-heading library-heading"><div><h1>My library</h1></div><a class="browse-link" href="index.html">Browse catalog <span aria-hidden="true">→</span></a></header>
+    <div id="library"></div>
+  </main>
   <script type="module" src="js/pages/library.js"></script>
 </body>
 </html>

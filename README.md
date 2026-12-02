@@ -1,87 +1,80 @@
-# Multilingual Digital Book Platform — MVP (Group 5, PjM 101)
+# Multilingual Digital Book Platform
 
-A local web prototype: readers find a book, read a free sample, make one **test** purchase
-(payment simulator, no real money) that unlocks **all** language editions, read with saved progress,
-**switch language at the same segment**, and request missing translations (public demand counter).
-Authors upload a book with at least two language editions that share segment IDs.
+Group 5 · IT Project Management (PjM 101)
 
-- Backend: Django + Django REST Framework + SQLite (`backend/`) — owner: Rassul
-- Frontend: plain HTML/CSS/JavaScript (`frontend/`) — owner: Doni
-- Plan / spec: [`docs/MASTER-PLAN.md`](docs/MASTER-PLAN.md) · API: [`docs/API-CONTRACT.md`](docs/API-CONTRACT.md)
+Readers can find a book, read a free sample and make one simulated purchase to unlock every available edition. The reader saves the current passage and keeps it in view when switching languages. Readers can also request a missing translation and see the demand count. Authors upload their own books, compare segment IDs across editions and publish the matched texts.
 
-## Setup
+Rassul owns the Django REST Framework and SQLite backend. Doni owns the HTML, CSS and JavaScript frontend. The [master plan](docs/MASTER-PLAN.md) and [API contract](docs/API-CONTRACT.md) describe Release 1.
 
-Requirements: **Python 3.10–3.13** (Django 5.1 does not support newer Pythons yet) and a modern browser.
+## Start the frontend
 
-```bash
+From the repository root, choose one of these launchers. Use a modern browser.
+
+| Environment | Command |
+|---|---|
+| Windows with Node.js 18+ | Double-click `start-frontend.cmd` to start the server and open the browser demo. |
+| Windows, macOS or Linux with Node.js 18+ | Run `node scripts/serve-frontend.mjs`. |
+| Python | Run `python frontend/serve.py 5500` (or `python3 frontend/serve.py 5500`). This server disables caching during development. |
+
+| Mode | Open | Where the data lives |
+|---|---|---|
+| Full application | [Django application](http://127.0.0.1:5500/?demo=0) | Django and SQLite. Start the API using the steps below. |
+| Standalone browser demo | [Local demo](http://127.0.0.1:5500/?demo=1) | IndexedDB in the current browser profile. Accounts, purchases, uploads and reading progress persist between visits. A fresh browser profile starts with the two example books. Use made-up credentials when registering. |
+| Static API examples | [Contract fixtures](http://127.0.0.1:5500/?mock=1) | Fixed JSON responses in `frontend/mocks/`. Use `mockerr=<CODE>` for write requests or `mockerrget=<CODE>` for reads to preview error states. |
+
+The selected mode persists as you navigate. Switching modes clears the active login. The payment dialog simulates success, failure and cancellation. All amounts are test values.
+
+## Start the Django API
+
+Keep the frontend server running. Open a second terminal in the repository root. Use Python 3.10–3.13. The commands below use 3.12 and assume a fresh checkout.
+
+**macOS or Linux**
+
+```sh
 cd backend
-python3.13 -m venv .venv            # any python3.10–3.13
+python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env                # DJANGO_SECRET_KEY, DEBUG, CORS_ORIGINS
+python -m pip install -r requirements.txt
+cp .env.example .env
 python manage.py migrate
-python manage.py seed_demo --reset --with-broken
+python manage.py seed_demo
+python manage.py runserver 127.0.0.1:8000
 ```
 
-`seed_demo` options:
+Open the [full application](http://127.0.0.1:5500/?demo=0). The frontend calls `http://127.0.0.1:8000/api/v1`. For different ports or hosts, update `API_BASE` in `frontend/js/config.js` and `CORS_ORIGINS` in `backend/.env`. The default settings allow both `localhost:5500` and `127.0.0.1:5500`.
+
+## Demo accounts and books
+
+Both the standalone demo and the seeded Django database have the following accounts. Their initial password is `demo12345`. In the standalone demo, the **Demo accounts** menu on the login page fills in the first reader or first author.
+
+| Email | Role | Seeded activity |
+|---|---|---|
+| `reader1@demo.local` | Reader · Aru | Ready for a first purchase and a first translation request |
+| `reader2@demo.local` | Reader · Dana | Requested Kazakh for *Steppe Morning* |
+| `reader3@demo.local` | Reader · Timur | Requested Kazakh for *Steppe Morning* |
+| `author1@demo.local` | Author · A. Nurlan | Published *Steppe Morning* in English and Russian |
+| `author2@demo.local` | Author · S. Bekova | Published *Аул под звёздами* in Russian and Kazakh and requested Kazakh for *Steppe Morning* |
+
+Each example book has three matching passages per edition. On a fresh seed, the Kazakh request count for *Steppe Morning* starts at three. Use the [demo walkthrough](docs/DEMO-SCRIPT.md) for the reader and author journeys. The book editor also offers matching English and Russian sample files for a new upload.
+
+### Django seed options
+
+Run these from `backend/` with the virtual environment active. On Windows you can use `.\.venv\Scripts\python.exe` in place of `python`.
 
 | Command | Effect |
 |---|---|
-| `python manage.py seed_demo` | Adds the demo users and books if they are missing (safe to re-run). |
-| `python manage.py seed_demo --reset` | Deletes the demo users and their books first, then recreates them (book ids change). |
-| `python manage.py seed_demo --reset --with-broken` | Also adds **Broken Mapping Test** (its Russian edition misses `B3-S3`) and gives it to `reader1`, for the alignment-error scenario (US-09 Sc.3). |
+| `python manage.py seed_demo` | Creates missing demo accounts and books. Keeps existing books and account activity. |
+| `python manage.py seed_demo --with-broken` | Also creates *Broken Mapping Test* and grants it to `reader1`. Its Russian edition lacks `B3-S3`, allowing you to test the alignment error. |
+| `python manage.py seed_demo --reset` | Deletes the `@demo.local` accounts and associated data, then rebuilds the fixtures. Book IDs can change. Use on a disposable demo database. Add `--with-broken` to include the alignment test. |
 
-## Run
+## Tests and API tools
 
-Two terminals:
-
-```bash
-cd backend && source .venv/bin/activate
-python manage.py runserver 8000
-```
-
-```bash
-cd frontend
-python3 serve.py 5500               # static server with caching disabled
-```
-
-Open <http://localhost:5500/index.html>. The frontend calls the API at `http://127.0.0.1:8000/api/v1`
-(CORS allows `localhost:5500` and `127.0.0.1:5500`). `python3 -m http.server 5500` works too, but browsers may
-keep old JS modules cached after an update.
-
-- **Mock mode** (no backend needed): add `?mock=1` to any page URL; `?mock=0` turns it off. Error states can be
-  forced with `?mockerr=<CODE>` (POST/PUT/PATCH/DELETE) or `?mockerrget=<CODE>` (GET), e.g.
-  `book.html?id=1&mock=1&mockerr=ALREADY_OWNED`. Mock data lives in `frontend/mocks/`.
-- **API docs:** Swagger UI at <http://127.0.0.1:8000/api/docs/>, schema at `/api/schema/`; response shapes and
-  error codes in [`docs/API-CONTRACT.md`](docs/API-CONTRACT.md).
-- **Admin:** `python manage.py createsuperuser`, then <http://127.0.0.1:8000/admin/>.
-- **Tests:** `cd backend && python manage.py test` (96 tests, including the end-to-end journey in
-  `core/tests/test_e2e.py`).
-
-Payments are a **simulator**: the test-payment dialog offers *Pay (success)*, *Simulate failure* and *Cancel*.
-No real money, cards or payment providers are involved.
-
-## Demo accounts
-
-Created by `seed_demo`; the password for all of them is `demo12345`.
-
-| Email | Role | Notes |
-|---|---|---|
-| `reader1@demo.local` | reader (Aru) | Owns *Broken Mapping Test* when seeded with `--with-broken` |
-| `reader2@demo.local` | reader (Dana) | Has requested a Kazakh translation of *Steppe Morning* |
-| `reader3@demo.local` | reader (Timur) | Has requested a Kazakh translation of *Steppe Morning* |
-| `author1@demo.local` | author (A. Nurlan) | *Steppe Morning* (en, ru) |
-| `author2@demo.local` | author (S. Bekova) | *Аул под звёздами* (ru, kk) |
-
-So after a fresh seed *Steppe Morning* shows **3** readers wanting Kazakh. A guided walk-through is in
-[`docs/DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md); test results are in [`docs/TEST-LOG.md`](docs/TEST-LOG.md).
+- From `backend/` with the virtual environment active, run `python manage.py test`. The suite includes the end-to-end journey in `core/tests/test_e2e.py`. The [test log](docs/TEST-LOG.md) records results by revision and identifies checks that still need participants.
+- Browse the [Swagger UI](http://127.0.0.1:8000/api/docs/) or download the [OpenAPI schema](http://127.0.0.1:8000/api/schema/).
+- To use the [Django administration site](http://127.0.0.1:8000/admin/), first run `python manage.py createsuperuser`.
 
 ## BACKLOG-LATER
 
-Outside the Release 1 scope (plan §2.3) or found during testing; not built:
-
-- Release 2: author statistics (US-11 — successful test sales, openings by language). `BookOpenEvent` is already recorded.
-- Library "Continue" shows the segment **key** (`segment B1-S2`); showing its number needs `order` in `/library/` progress.
-- Side-by-side reading, machine translation, EPUB import, real payments, social login, password reset, email.
-- Interface localisation (UI is English; content languages are en / ru / kk).
-- Public hosting — the demo runs locally.
+- Release 2 proposes author statistics for successful test sales and openings by language. The backend already records book-open events.
+- The library’s **Continue** action shows a segment key such as `B1-S2`. Showing a passage number would require its order in the library response.
+- Other ideas outside Release 1 include side-by-side reading, machine translation, EPUB import, real payments, social login, password recovery, email, interface localisation and public hosting. The current interface is in English and the supported content languages are English, Russian and Kazakh.

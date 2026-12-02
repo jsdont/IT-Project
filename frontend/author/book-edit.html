@@ -3,13 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Edit book · Multilingual Books</title>
+  <title>Book editor · Multilingual Books</title>
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/author.css">
 </head>
-<body>
+<body class="author-area">
   <header id="site-header"></header>
-  <main id="main" class="container"></main>
+  <main id="main" class="author-main">
+    <nav class="author-nav" aria-label="Author workspace">
+      <a href="index.html">My books</a>
+      <a href="profile.html">Author profile</a>
+    </nav>
+    <div class="author-intro"><h1 id="heading">Book editor</h1><span id="book-status"></span></div>
+    <div id="page-state"></div>
+    <div class="author-editor" id="editor" hidden>
+      <nav class="author-steps" aria-label="Book editor">
+        <a href="#details">Details</a>
+        <a href="#editions" id="editions-link" hidden>Editions</a>
+        <a href="#publish" id="publish-link" hidden>Check &amp; publish</a>
+      </nav>
+      <div class="author-sections">
+        <section class="author-card" id="details" aria-labelledby="details-title">
+          <h2 id="details-title">Book details</h2>
+          <form id="details-form" class="author-form" novalidate>
+            <div class="field"><label for="title">Title</label><input id="title" name="title" maxlength="200" required></div>
+            <div class="field"><label for="description">Description</label><textarea id="description" name="description" maxlength="3000" rows="4"></textarea></div>
+            <div class="author-pair">
+              <div class="field"><label for="genre">Genre</label><select id="genre" name="genre" required></select></div>
+              <div class="field"><label for="original-language">Original language</label><select id="original-language" name="original_language" required></select></div>
+              <div class="field"><label for="price">Test price (USD)</label><input id="price" name="price" type="number" min="0" step="0.01" max="999999.99" value="0.00" required></div>
+              <div class="field"><label for="sample-segments">Free sample segments</label><input id="sample-segments" name="sample_segments" type="number" min="1" max="10" step="1" value="2" required></div>
+            </div>
+            <div class="field"><label for="cover">Cover image</label><input id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp"><small class="hint">JPG, PNG or WebP, up to 2 MB.</small><img id="cover-preview" class="author-preview" alt="Cover preview" hidden></div>
+            <div class="field"><label for="rights-note">Source or permission note</label><input id="rights-note" name="rights_note" maxlength="300"></div>
+            <div class="field"><label class="author-check" for="rights-declared"><input id="rights-declared" name="rights_declared" type="checkbox" required><span>I confirm I own or have permission to publish this text and its translations.</span></label></div>
+            <div class="form-error" role="alert"></div>
+            <div><button id="save-details" class="btn btn-primary" type="submit">Save draft</button></div>
+          </form>
+        </section>
+        <section class="author-card" id="editions" aria-labelledby="editions-title" hidden>
+          <h2 id="editions-title">Editions</h2>
+          <div id="editions-list"></div>
+          <form id="edition-form" class="author-form" novalidate>
+            <div class="author-pair">
+              <div class="field"><label for="edition-language">Edition language</label><select id="edition-language" name="language" required></select></div>
+              <div class="field"><label for="edition-title">Edition title (optional)</label><input id="edition-title" name="edition_title" maxlength="200"></div>
+            </div>
+            <div class="field"><label for="edition-file">Edition text</label><input id="edition-file" name="file" type="file" accept=".txt,text/plain" required><small class="hint">Upload a UTF-8 .txt file up to 1 MB. Start each passage with a shared marker on its own line, such as <code>##SEG B1-S1</code>.</small></div>
+            <details class="author-examples">
+              <summary>Download example editions</summary>
+              <p>Try the three matching passages from <i>The Last Tram</i>.</p>
+              <div class="author-actions"><a href="../demo-texts/last-tram-en.txt" download>English (.txt)</a><a href="../demo-texts/last-tram-ru.txt" download>Русский (.txt)</a></div>
+            </details>
+            <div class="form-error" role="alert"></div>
+            <div><button class="btn btn-primary" type="submit">Add edition</button></div>
+          </form>
+        </section>
+        <section class="author-card" id="publish" aria-labelledby="publish-title" hidden>
+          <h2 id="publish-title">Check &amp; publish</h2>
+          <p class="hint" id="publish-help">Compare segment IDs across editions before publishing.</p>
+          <ul id="publish-blockers" class="hint" hidden></ul>
+          <div id="mapping-output" aria-live="polite"></div>
+          <div id="publish-error" class="form-error" role="alert"></div>
+          <div class="author-actions"><button class="btn" id="check-mapping" type="button">Check mapping</button><button class="btn btn-primary" id="publish-book" type="button" disabled>Publish</button><a id="public-link" class="btn btn-primary" hidden>View book</a></div>
+        </section>
+      </div>
+    </div>
+  </main>
   <script type="module" src="../js/pages/author-book-edit.js"></script>
 </body>
 </html>

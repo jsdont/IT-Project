@@ -1,6 +1,6 @@
 // Site header with login state. Call renderHeader() on every page.
 import { getUser, isLoggedIn, logout } from "./auth.js";
-import { USE_MOCKS, href } from "./config.js";
+import { USE_DEMO, USE_MOCKS, href } from "./config.js";
 import { el } from "./ui.js";
 
 export function renderHeader(active = "") {
@@ -15,7 +15,7 @@ export function renderHeader(active = "") {
 
   const nav = el("nav", { "aria-label": "Main" }, [
     link("catalog", "index.html", "Catalog"),
-    loggedIn ? link("library", "library.html", "My library") : null,
+    link("library", "library.html", "My library"),
     loggedIn && user.role === "author" ? link("author", "author/index.html", "Author") : null,
   ]);
 
@@ -29,12 +29,18 @@ export function renderHeader(active = "") {
         el("a", { class: "btn btn-primary", href: href("register.html") }, "Sign up"),
       ]);
 
+  const skip = document.querySelector('a[href="#main"]') ? [] :
+    [el("a", {class:"skip-link", href:"#main"}, "Skip to content")];
   host.replaceChildren(
+    ...skip,
     el("div", { class: "bar" }, [
-      el("a", { class: "logo", href: href("index.html") }, "📚 Multilingual Books"),
+      el("a", { class: "logo", href: href("index.html") }, [
+        el("span", {class:"book-mark", "aria-hidden":"true"}),
+        el("span", {}, "Multilingual Books"),
+      ]),
       nav,
       el("span", { class: "spacer" }),
-      USE_MOCKS ? el("span", { class: "badge badge-warning", title: "Mock mode: data comes from frontend/mocks" }, "MOCK") : null,
+      USE_DEMO || USE_MOCKS ? el("span", {class:"mode-indicator"}, USE_DEMO ? "Local demo" : "Mock mode") : null,
       right,
     ]),
   );

@@ -6,10 +6,27 @@
   <title>Author profile · Multilingual Books</title>
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/author.css">
 </head>
-<body>
+<body class="author-area">
   <header id="site-header"></header>
-  <main id="main" class="container"></main>
+  <main id="main" class="author-main">
+    <nav class="author-nav" aria-label="Author workspace">
+      <a href="index.html">My books</a>
+      <a href="profile.html" aria-current="page">Author profile</a>
+    </nav>
+    <div class="author-intro"><h1>Author profile</h1></div>
+    <div id="profile-area"></div>
+    <template id="profile-template">
+      <form id="profile-form" class="author-card author-form author-narrow" novalidate>
+        <div class="field"><label for="pen-name">Pen name</label><input id="pen-name" name="pen_name" maxlength="120" required></div>
+        <div class="field"><label for="bio">Biography</label><textarea id="bio" name="bio" maxlength="2000" rows="7" aria-describedby="bio-count"></textarea><span id="bio-count" class="hint" aria-live="polite"></span></div>
+        <div class="field"><label for="author-email">Account email</label><input id="author-email" type="email" readonly></div>
+        <div class="form-error" role="alert"></div>
+        <div><button class="btn btn-primary" type="submit">Save</button></div>
+      </form>
+    </template>
+  </main>
   <script type="module" src="../js/pages/author-profile.js"></script>
 </body>
 </html>

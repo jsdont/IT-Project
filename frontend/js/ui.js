@@ -97,7 +97,8 @@ export function setFieldErrors(form, details = {}) {
     const msg = el("div", { class: "field-error", id }, text);
     wrap.append(msg);
     input.setAttribute("aria-invalid", "true");
-    input.setAttribute("aria-describedby", id);
+    const hints = (input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+    input.setAttribute("aria-describedby", [...new Set([...hints, id])].join(" "));
     first = first || input;
   }
   if (first) first.focus();
@@ -108,7 +109,10 @@ export function clearFieldErrors(form) {
   qsa(".has-error", form).forEach((n) => n.classList.remove("has-error"));
   qsa("[aria-invalid]", form).forEach((n) => {
     n.removeAttribute("aria-invalid");
-    n.removeAttribute("aria-describedby");
+    const errorId = (n.id || n.name) + "-error";
+    const hints = (n.getAttribute("aria-describedby") || "").split(/\s+/).filter(id => id && id !== errorId);
+    if (hints.length) n.setAttribute("aria-describedby", hints.join(" "));
+    else n.removeAttribute("aria-describedby");
   });
   const general = form.querySelector(".form-error");
   if (general) general.textContent = "";

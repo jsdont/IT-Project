@@ -1,5 +1,5 @@
 // Fetch wrapper: token header, unified error objects, mock mode (plan §3.5).
-import { API_BASE, MOCK_DELAY_MS, USE_MOCKS, href } from "./config.js";
+import { API_BASE, MOCK_DELAY_MS, USE_DEMO, USE_MOCKS, href } from "./config.js";
 
 export class ApiError extends Error {
   constructor(status, code, message, details = {}) {
@@ -62,7 +62,16 @@ function redirectToLogin() {
  * request(method, path, {json, form, keepalive})
  * Returns parsed JSON, or null for 204. Throws ApiError.
  */
-export async function request(method, path, { json, form, keepalive = false } = {}) {
+export async function request(method, path, { json, form, keepalive = false, demoReaderOwner = null } = {}) {
+  if (USE_DEMO) {
+    const { demoRequest } = await import("./demo/service.js");
+    try {
+      return await demoRequest(method, path, {json, form, demoReaderOwner}, getToken());
+    } catch (error) {
+      if (error.code === "AUTH_REQUIRED") redirectToLogin();
+      throw error;
+    }
+  }
   if (USE_MOCKS) return mockRequest(method, path);
 
   const headers = { Accept: "application/json" };

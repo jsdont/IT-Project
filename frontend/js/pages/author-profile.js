@@ -1,59 +1,36 @@
-// US-04: author profile (pen name, bio).
 import { api } from "../api.js";
-import { requireAuth } from "../auth.js";
-import { href } from "../config.js";
-import { renderHeader } from "../header.js";
-import { clearFieldErrors, el, renderError, renderLoading, setFieldErrors, toast } from "../ui.js";
+import { toast } from "../ui.js";
+import { showFormError, startAuthorPage, validateForm } from "./author-common.js";
 
-renderHeader("author");
-const main = document.getElementById("main");
-
-if (requireAuth("author", main)) load();
-
-async function load() {
-  const stop = renderLoading(main);
-  try {
-    const profile = await api.get("/author/profile/");
-    stop();
-    render(profile);
-  } catch (err) {
-    stop();
-    renderError(main, err, load);
-  }
-}
-
-function render(profile) {
-  const bio = el("textarea", { id: "f-bio", name: "bio", maxlength: 2000 });
+const area = document.getElementById("profile-area");
+startAuthorPage(area, async () => {
+  const profile = await api.get("/author/profile/");
+  const fragment = document.getElementById("profile-template").content.cloneNode(true);
+  const form = fragment.querySelector("form");
+  const {pen_name, bio} = form.elements;
+  pen_name.value = profile.pen_name;
   bio.value = profile.bio || "";
-  const counter = el("span", { class: "hint", "aria-live": "polite" });
-  const updateCounter = () => (counter.textContent = `${bio.value.length} / 2000`);
-  bio.addEventListener("input", updateCounter);
-  updateCounter();
-  const pen = el("input", { id: "f-pen", name: "pen_name", type: "text", required: true, maxlength: 120 });
-  pen.value = profile.pen_name || "";
-
-  const form = el("form", { class: "form", novalidate: true }, [
-    el("h1", {}, "Author profile"),
-    el("p", { class: "muted" }, profile.email),
-    el("p", { class: "form-error field-error", role: "alert" }),
-    el("div", { class: "field" }, [el("label", { for: "f-pen" }, "Pen name"), pen]),
-    el("div", { class: "field" }, [el("label", { for: "f-bio" }, "Bio"), bio, counter]),
-    el("div", { class: "row" }, [
-      el("button", { class: "btn btn-primary", type: "submit" }, "Save"),
-      el("a", { class: "btn", href: href("author/index.html") }, "Back to my books"),
-    ]),
-  ]);
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    clearFieldErrors(form);
-    if (!pen.value.trim()) return setFieldErrors(form, { pen_name: ["Pen name is required."] });
+  form.querySelector("#author-email").value = profile.email;
+  const counter = form.querySelector("#bio-count");
+  const updateCount = () => { counter.textContent = bio.value.length + " / 2000 characters"; };
+  bio.addEventListener("input", updateCount);
+  updateCount();
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (form.inert || !validateForm(form)) return;
+    form.inert = true;
     try {
-      await api.patch("/author/profile/", { pen_name: pen.value.trim(), bio: bio.value });
-      toast("Profile saved", "success");
-    } catch (err) {
-      if (err.code === "VALIDATION_ERROR") setFieldErrors(form, err.details);
-      else form.querySelector(".form-error").textContent = err.message;
+      const saved = await api.patch("/author/profile/", {pen_name: pen_name.value.trim(), bio: bio.value.trim()});
+      pen_name.value = saved.pen_name;
+      bio.value = saved.bio;
+      updateCount();
+      toast("Profile saved.", "success");
+    } catch (error) {
+      form.inert = false;
+      showFormError(form, error);
+    } finally {
+      form.inert = false;
     }
   });
-  main.replaceChildren(form);
-}
+  area.replaceChildren(fragment);
+});

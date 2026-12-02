@@ -6,10 +6,30 @@
   <title>Catalog · Multilingual Books</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/catalog.css">
 </head>
 <body>
+  <a class="shelf-skip" href="#main">Skip to content</a>
   <header id="site-header"></header>
-  <main id="main" class="container"></main>
+  <main id="main" class="container shelf-page">
+    <header class="catalog-heading">
+      <div><h1>The catalog</h1><p>Discover books in English, Russian and Kazakh.</p></div>
+      <a class="browse-link" href="#collection">Browse books <span aria-hidden="true">↓</span></a>
+    </header>
+    <section id="featured" aria-label="Featured book" hidden></section>
+    <section id="collection" class="collection" aria-labelledby="collection-title">
+      <div class="section-heading"><h2 id="collection-title">All books</h2><span class="result-count" id="count" role="status"></span></div>
+      <form id="filters" class="filter-bar" role="search">
+        <div class="search-field"><label for="q">Search</label><input type="search" id="q" name="q" maxlength="100" placeholder="Search by title or author"></div>
+        <div><label for="language">Language</label><select id="language" name="language"><option value="">All languages</option></select></div>
+        <div><label for="genre">Genre</label><select id="genre" name="genre"><option value="">All genres</option></select></div>
+        <button class="btn btn-link clear-filters" type="button" id="clear">Clear filters</button>
+        <button class="visually-hidden" type="submit" tabindex="-1">Search</button>
+      </form>
+      <div id="results" class="catalog-results"></div>
+      <nav id="pagination" aria-label="Catalog pages" class="pagination"></nav>
+    </section>
+  </main>
   <script type="module" src="js/pages/catalog.js"></script>
 </body>
 </html>
