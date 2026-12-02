@@ -83,7 +83,9 @@ class US08ProgressSettingsTests(APITestCase):
         self.url = f"/api/v1/reader/{self.book.id}/progress/"
 
     def test_us08_progress_and_settings_restored(self):
-        self.assertIsNone(self.client.get(self.url).data)
+        empty = self.client.get(self.url)
+        self.assertEqual(empty.status_code, 200)
+        self.assertEqual(empty.content, b"null")
         r = self.client.put(self.url, {"language": "en", "segment_key": "B1-S2"}, format="json")
         self.assertEqual(r.status_code, 200)
         s = self.client.put("/api/v1/reader/settings/",
