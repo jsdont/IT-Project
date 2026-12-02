@@ -22,8 +22,12 @@ def cover_url(book, request):
 
 
 def owned_book_ids(user, book_ids):
-    """Book ids the user has an entitlement for (wired to commerce in BE-10)."""
-    return set()
+    """Book ids the user has an entitlement for."""
+    if user is None or not user.is_authenticated or not book_ids:
+        return set()
+    from commerce.models import Entitlement
+
+    return set(Entitlement.objects.filter(user=user, book_id__in=book_ids).values_list("book_id", flat=True))
 
 
 def demand_for(book_ids, user):
