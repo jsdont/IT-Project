@@ -403,3 +403,36 @@ table.table {
     grid-template-columns: 220px 1fr;
   }
 }
+
+/* Sample (FE-07) */
+.sample-text {
+  max-width: 70ch;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.sample-text .seg + .seg {
+  margin-top: var(--space-4);
+}
+
+.lock {
+  max-width: 70ch;
+  margin-top: var(--space-5);
+  text-align: center;
+}
+
+/* Catalog filters (FE-08) */
+.filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  align-items: end;
+}
+
+@media (min-width: 720px) {
+  .filters {
+    grid-template-columns: 2fr 1fr 1fr auto;
+  }
+}
