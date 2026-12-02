@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "essay",
+    "name": "Essay"
+  },
+  {
+    "slug": "fairy-tale",
+    "name": "Fairy tale"
+  },
+  {
+    "slug": "fiction",
+    "name": "Fiction"
+  },
+  {
+    "slug": "non-fiction",
+    "name": "Non-fiction"
+  },
+  {
+    "slug": "poetry",
+    "name": "Poetry"
+  }
+]

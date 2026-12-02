@@ -1,0 +1,41 @@
+{
+  "count": 2,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 1,
+      "title": "Steppe Morning",
+      "author_name": "A. Nurlan",
+      "genre": {
+        "slug": "fiction",
+        "name": "Fiction"
+      },
+      "price": "2.99",
+      "currency": "USD",
+      "cover_url": null,
+      "languages": [
+        "en",
+        "ru"
+      ],
+      "original_language": "en"
+    },
+    {
+      "id": 2,
+      "title": "Аул под звёздами",
+      "author_name": "S. Bekova",
+      "genre": {
+        "slug": "fairy-tale",
+        "name": "Fairy tale"
+      },
+      "price": "1.50",
+      "currency": "USD",
+      "cover_url": null,
+      "languages": [
+        "kk",
+        "ru"
+      ],
+      "original_language": "ru"
+    }
+  ]
+}

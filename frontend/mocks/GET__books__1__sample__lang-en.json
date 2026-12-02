@@ -1,0 +1,18 @@
+{
+  "book_id": 1,
+  "language": "en",
+  "total_segments": 3,
+  "segments": [
+    {
+      "key": "B1-S1",
+      "order": 1,
+      "text": "It was a quiet morning in the steppe. The grass still held the cold of the night."
+    },
+    {
+      "key": "B1-S2",
+      "order": 2,
+      "text": "The wind carried the smell of wormwood from the hills, and a lark rose over the road."
+    }
+  ],
+  "locked": true
+}
