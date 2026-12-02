@@ -1,0 +1,9 @@
+{
+  "user": {
+    "id": 5,
+    "email": "author1@demo.local",
+    "display_name": "A. Nurlan",
+    "role": "author"
+  },
+  "token": "9944b09199c62bcf9418ad846dd0e4bbdfc6ee4b"
+}

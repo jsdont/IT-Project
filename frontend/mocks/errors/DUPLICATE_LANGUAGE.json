@@ -1,0 +1,10 @@
+{
+  "status": 409,
+  "body": {
+    "error": {
+      "code": "DUPLICATE_LANGUAGE",
+      "message": "An edition in this language already exists.",
+      "details": {}
+    }
+  }
+}
