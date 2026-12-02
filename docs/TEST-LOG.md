@@ -2,9 +2,28 @@
 
 ## Results
 
-### Backend automated tests (BE-17)
+### Frontend branch browser runs, stages 2–4
 
-`cd backend && python manage.py test` → **96 tests, 0 failures** (also passes in a fresh clone set up only from the README).
+The frontend branch recorded these checks in `5fca2cb`. Each row identifies the environment used for that run.
+
+| TC / test | API (real/mock) | Result | Defect |
+|---|---|---|---|
+| Register and log in, field errors, return to library, log out | Browser demo and local Django | Passed. A new reader returned to the protected page after registration. A reader could not open the author workspace. | |
+| Author profile, draft, editions and publication | Local Django, stage 2 | Passed. A malformed file returned 400, the mismatched RU edition blocked publication with 422, and replacing it allowed publication. A second author received 403. The published title appeared in the catalog. | |
+| Search, combined filters, blank results, missing page, sample, purchase, library | Local Django, stage 2 | Passed. Failed and cancelled payments kept the library empty. A successful payment created one entry. A stale token still allowed anonymous browsing. | |
+| Reader settings, progress and aligned switching | Local Django, stage 3 | Passed. Closing the tab restored B2-S2, dark theme and 22 px. All 12 switches retained the segment in 2–11 ms. A deliberately broken edition produced an alignment error and preserved the visible passage. | |
+| Register, search, sample, failed and successful payment, read, switch, request translation | Local Django, stage 4 (`70768ec`) | Passed. The request raised the public count from 3 to 4. The same account's retry returned 200 with `created: false`. After reload both the book page and anonymous API counter remained at 4. | |
+| Local showcase without Django | Browser-only demo | Passed reader and author flows. The 12 switches took 2–12 ms. Closing a tab immediately after an edit recovered the reader position and appearance. | |
+| Responsive layout | Chrome, browser-only demo | Captured ten screens at 375 and 1280 px. | |
+| Django test suite on Windows, Python 3.12 | Local Django, stage 4 (`70768ec`) | 92 of 93 passed. | Historical Windows ordering failure. See the regression history below. |
+
+### Backend regression history
+
+- **Stages 2–4 on Windows, Python 3.12.** The library ordering test `commerce.tests.test_us07_library.US07LibraryTests.test_us07_newest_grant_first_without_progress` returned `[1, 2]` and expected `[2, 1]`. The stage-4 run at `70768ec` passed 92 of 93 tests. A successful purchase still appeared once in the library in the browser.
+- **Release regression run (BE-17).** The main branch recorded 96 passing tests, including a fresh-clone setup from the README, before the ordering fix. The TC, accessibility, GWT and O3 records below describe that release's checks.
+- **Equal-timestamp fix.** Commit `26a40b2`, merged into main at `d1d563a`, uses the entitlement ID to order purchases when their grant timestamps match. It also adds `test_us07_same_timestamp_newest_purchase_first`, which explicitly sets equal timestamps.
+
+**Post-fix Windows run.** On 3 December 2026, Python 3.12 ran all 97 Django tests against the rebased backend from `d1d563a`. All 97 passed, including the library ordering regression. The schema generator reported two operation ID naming warnings and assigned unique suffixes.
 
 ### Manual test cases TC-01…TC-35 (FE-16)
 
@@ -61,7 +80,7 @@ built-in browser of Claude Code and in headless Chrome (Playwright, system Chrom
 | D-05 | BE-13 | Empty progress returned an empty body instead of `null` | literal JSON `null` |
 | D-06 | FE-11 | Last segments could not scroll to the top, so progress could not be saved on them | bottom padding 100vh |
 
-No open defects.
+The release regression run recorded no open defects at that point.
 
 ### Accessibility and responsiveness (plan §8.3, FE-15)
 
@@ -153,9 +172,11 @@ Criterion: ≥ 3 of 4 succeed within 5 minutes.
 
 ## Blockers
 
-None for the code. Open item for the team: the O4 user test above.
+The O4 user test with four outside participants is outstanding. The Windows regression follow-up is tracked under Backend regression history.
 
-## Final acceptance (plan §9)
+## Main branch acceptance record (plan §9)
+
+The checklist below records the release review. The tag `v1.0-mvp` points to `9536a23`, before the library ordering fix and the frontend rebase.
 
 **9.1 risks:** mapping (tests US-05B/US-09, TC-11/29) ✅ · no full text without purchase (US-03B, US-06 Sc.2, US-08;
 TC-14/26) ✅ · frontend = backend (all TCs on the real API) ✅ · switch < 2 s (O3, max 7 ms) ✅ · no double purchase /
@@ -184,6 +205,6 @@ have no open defects and are merged into `main`.
 | `docs/API-CONTRACT.md` matches the code (+ implementation notes) | ✅ |
 | `docs/DEMO-SCRIPT.md`, `docs/screenshots/` (375 + 1280 for every screen) | ✅ |
 | No `db.sqlite3`, `.env`, `media/`, `.venv/` in git | ✅ |
-| Tag `v1.0-mvp` on the final `main` commit | ✅ |
+| Tag `v1.0-mvp` on the release reviewed here (`9536a23`) | ✅ |
 | Demo path ≤ 5 min; second laptop; each member can explain their part | ⏳ team (rehearsal) |
 | Release 2 (BE-20, FE-17) | not started — only after O4 passes (plan §7.7) |
