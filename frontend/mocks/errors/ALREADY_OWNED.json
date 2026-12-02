@@ -1,0 +1,10 @@
+{
+  "status": 409,
+  "body": {
+    "error": {
+      "code": "ALREADY_OWNED",
+      "message": "You already own this book.",
+      "details": {}
+    }
+  }
+}

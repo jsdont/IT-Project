@@ -1,0 +1,10 @@
+{
+  "status": 409,
+  "body": {
+    "error": {
+      "code": "ORDER_FINAL",
+      "message": "This order is already final.",
+      "details": {}
+    }
+  }
+}

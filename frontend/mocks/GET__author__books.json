@@ -1,0 +1,21 @@
+[
+  {
+    "id": 1,
+    "title": "Steppe Morning",
+    "status": "published",
+    "languages": [
+      "en",
+      "ru"
+    ],
+    "updated_at": "2025-01-01T12:00:00Z"
+  },
+  {
+    "id": 4,
+    "title": "Draft Story",
+    "status": "draft",
+    "languages": [
+      "en"
+    ],
+    "updated_at": "2025-01-01T12:00:00Z"
+  }
+]

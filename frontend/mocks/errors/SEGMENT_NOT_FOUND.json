@@ -1,0 +1,10 @@
+{
+  "status": 404,
+  "body": {
+    "error": {
+      "code": "SEGMENT_NOT_FOUND",
+      "message": "This passage is missing in the selected edition.",
+      "details": {}
+    }
+  }
+}

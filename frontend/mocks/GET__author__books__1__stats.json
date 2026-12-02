@@ -1,0 +1,9 @@
+{
+  "book_id": 1,
+  "successful_sales": 2,
+  "openings": 3,
+  "by_language": {
+    "en": 2,
+    "ru": 1
+  }
+}

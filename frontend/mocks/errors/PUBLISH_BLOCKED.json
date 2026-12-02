@@ -1,0 +1,20 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "PUBLISH_BLOCKED",
+      "message": "Book cannot be published.",
+      "details": {
+        "reasons": [
+          "MAPPING_MISMATCH"
+        ],
+        "unmatched": {
+          "en": [],
+          "ru": [
+            "B1-S3"
+          ]
+        }
+      }
+    }
+  }
+}

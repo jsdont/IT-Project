@@ -1,0 +1,43 @@
+{
+  "id": 1,
+  "title": "Steppe Morning",
+  "description": "A short story about one morning in the steppe, told in English and Russian.",
+  "author_name": "A. Nurlan",
+  "author_id": 5,
+  "genre": {
+    "slug": "fiction",
+    "name": "Fiction"
+  },
+  "price": "2.99",
+  "currency": "USD",
+  "cover_url": null,
+  "original_language": "en",
+  "status": "published",
+  "editions": [
+    {
+      "language": "en",
+      "language_name": "English",
+      "edition_title": "Steppe Morning",
+      "is_original": true,
+      "segment_count": 3
+    },
+    {
+      "language": "ru",
+      "language_name": "Русский",
+      "edition_title": "Утро в степи",
+      "is_original": false,
+      "segment_count": 3
+    }
+  ],
+  "missing_languages": [
+    {
+      "language": "kk",
+      "language_name": "Қазақша",
+      "request_count": 3,
+      "requested_by_me": false
+    }
+  ],
+  "sample_segments": 2,
+  "owned": false,
+  "is_mine": false
+}

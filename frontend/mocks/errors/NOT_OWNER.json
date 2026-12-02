@@ -1,0 +1,10 @@
+{
+  "status": 403,
+  "body": {
+    "error": {
+      "code": "NOT_OWNER",
+      "message": "You are not the author of this book.",
+      "details": {}
+    }
+  }
+}
