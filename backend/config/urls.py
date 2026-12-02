@@ -10,6 +10,7 @@ api_v1 = [
     path("health/", health),
     path("", include("accounts.urls")),
     path("", include("catalog.urls")),
+    path("", include("commerce.urls")),
 ]
 
 urlpatterns = [

@@ -97,6 +97,12 @@ export async function request(method, path, { json, form, keepalive = false } = 
   const e = (data && data.error) || { code: "ERROR", message: `HTTP ${res.status}`, details: {} };
   const err = new ApiError(res.status, e.code, e.message, e.details);
   if (res.status === 401 && e.code === "AUTH_REQUIRED") {
+    // A stale token also fails on public endpoints: drop it and retry anonymously once.
+    if (token && method === "GET" && !path.startsWith("/auth/") && !path.startsWith("/library") && !path.startsWith("/reader") && !path.startsWith("/author")) {
+      localStorage.removeItem("mb_token");
+      localStorage.removeItem("mb_user");
+      return request(method, path, { json, form, keepalive });
+    }
     redirectToLogin();
   }
   throw err;
