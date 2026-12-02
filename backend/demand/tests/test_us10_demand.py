@@ -63,6 +63,14 @@ class US10BDemandTests(APITestCase):
         after = self.client.get(f"/api/v1/books/{self.book.id}/demand/").data[0]
         self.assertEqual((after["request_count"], after["requested_by_me"]), (4, True))
 
+    def test_us10b_demand_endpoint_matches_detail(self):
+        me = make_user("reader")
+        auth(self.client, me)
+        self.client.post(f"/api/v1/books/{self.book.id}/translation-requests/", {"language": "kk"}, format="json")
+        demand = self.client.get(f"/api/v1/books/{self.book.id}/demand/").data
+        missing = self.client.get(f"/api/v1/books/{self.book.id}/").data["missing_languages"]
+        self.assertEqual(demand, missing)
+
     def test_us10b_counts_are_per_book(self):
         other = make_book(editions=("en", "ru"))
         r = self.client.get(f"/api/v1/books/{other.id}/demand/")

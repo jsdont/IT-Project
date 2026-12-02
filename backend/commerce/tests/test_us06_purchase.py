@@ -40,6 +40,9 @@ class US06PurchaseTests(APITestCase):
             self.assertIsNone(r.data["entitlement"])
         self.assertFalse(Entitlement.objects.exists())
         self.assertFalse(self.client.get(f"/api/v1/books/{self.book.id}/").data["owned"])
+        content = self.client.get(f"/api/v1/reader/{self.book.id}/content/?lang=en")
+        self.assertEqual(content.status_code, 403)
+        self.assertEqual(content.data["error"]["code"], "NOT_OWNED")
 
     def test_us06_sc3_repeat_success_is_idempotent(self):
         o = self.order()

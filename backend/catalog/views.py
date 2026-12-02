@@ -43,6 +43,7 @@ def _fresh(book_id):
 
 
 class AuthorBookListView(APIView):
+    schema_serializer = BookWriteSerializer
     permission_classes = [IsAuthor]
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
@@ -69,6 +70,7 @@ class AuthorBookListView(APIView):
 
 
 class AuthorBookDetailView(APIView):
+    schema_serializer = BookWriteSerializer
     permission_classes = [IsAuthor]
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 

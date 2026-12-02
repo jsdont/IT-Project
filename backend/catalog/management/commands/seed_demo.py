@@ -58,6 +58,8 @@ class Command(BaseCommand):
             )
             self._grant(users["reader1@demo.local"], book3)
 
+        if opts.get("verbosity", 1) == 0:
+            return
         self.stdout.write(self.style.SUCCESS(
             f"Demo data ready: {Book.objects.filter(author__email__endswith='@demo.local').count()} books, "
             f"{len(USERS)} users (password: {PASSWORD})."
