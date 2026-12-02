@@ -24,6 +24,7 @@ def published_book(book_id):
 
 
 class TranslationRequestView(APIView):
+    schema_serializer = RequestSerializer
     """US-10A: one request per (user, book, language); repeats are no-ops."""
 
     permission_classes = [IsAuthenticatedApi]

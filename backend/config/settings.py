@@ -112,12 +112,15 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
     "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardPagination",
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_SCHEMA_CLASS": "core.schema.ApiSchema",
 }
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Multilingual Digital Book Platform API",
     "VERSION": "1.0.0",
+    "DESCRIPTION": "Request bodies are generated from the serializers. Response shapes and error codes "
+    "({\"error\": {\"code\", \"message\", \"details\"}}) are specified in docs/API-CONTRACT.md. "
+    "Auth: header `Authorization: Token <key>` from /api/v1/auth/login/.",
 }
 
 # Upload limits used by validators

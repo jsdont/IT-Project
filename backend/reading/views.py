@@ -66,6 +66,7 @@ class ReaderSegmentView(APIView):
 
 
 class ReaderProgressView(APIView):
+    schema_serializer = ProgressSerializer
     permission_classes = [IsAuthenticatedApi]
 
     def get(self, request, book_id):
@@ -91,6 +92,7 @@ class ReaderProgressView(APIView):
 
 
 class ReaderSettingsView(APIView):
+    schema_serializer = ReaderSettingsSerializer
     permission_classes = [IsAuthenticatedApi]
 
     def get(self, request):
