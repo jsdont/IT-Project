@@ -1,0 +1,43 @@
+{
+  "id": 2,
+  "title": "Аул под звёздами",
+  "description": "Сказка об ауле и звёздах — на русском и казахском.",
+  "author_name": "S. Bekova",
+  "author_id": 6,
+  "genre": {
+    "slug": "fairy-tale",
+    "name": "Fairy tale"
+  },
+  "price": "1.50",
+  "currency": "USD",
+  "cover_url": null,
+  "original_language": "ru",
+  "status": "published",
+  "editions": [
+    {
+      "language": "ru",
+      "language_name": "Русский",
+      "edition_title": "Аул под звёздами",
+      "is_original": true,
+      "segment_count": 3
+    },
+    {
+      "language": "kk",
+      "language_name": "Қазақша",
+      "edition_title": "Жұлдыз астындағы ауыл",
+      "is_original": false,
+      "segment_count": 3
+    }
+  ],
+  "missing_languages": [
+    {
+      "language": "en",
+      "language_name": "English",
+      "request_count": 0,
+      "requested_by_me": false
+    }
+  ],
+  "sample_segments": 1,
+  "owned": false,
+  "is_mine": false
+}

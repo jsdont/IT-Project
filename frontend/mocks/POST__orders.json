@@ -1,0 +1,9 @@
+{
+  "id": 17,
+  "book_id": 1,
+  "amount": "2.99",
+  "currency": "USD",
+  "status": "pending",
+  "payment_ref": "6f1c2c9e-0c7a-4c55-9a5e-3f8f1f2b9b10",
+  "created_at": "2025-01-01T12:00:00Z"
+}

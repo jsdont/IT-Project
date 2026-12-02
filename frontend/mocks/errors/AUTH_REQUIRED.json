@@ -1,0 +1,10 @@
+{
+  "status": 401,
+  "body": {
+    "error": {
+      "code": "AUTH_REQUIRED",
+      "message": "Authentication required.",
+      "details": {}
+    }
+  }
+}

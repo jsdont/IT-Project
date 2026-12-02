@@ -1,0 +1,18 @@
+[
+  {
+    "book_id": 1,
+    "title": "Steppe Morning",
+    "author_name": "A. Nurlan",
+    "cover_url": null,
+    "languages": [
+      "en",
+      "ru"
+    ],
+    "progress": {
+      "language": "ru",
+      "segment_key": "B1-S2",
+      "updated_at": "2025-01-01T12:00:00Z"
+    },
+    "granted_at": "2025-01-01T12:00:00Z"
+  }
+]

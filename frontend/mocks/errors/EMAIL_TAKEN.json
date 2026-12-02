@@ -1,0 +1,10 @@
+{
+  "status": 409,
+  "body": {
+    "error": {
+      "code": "EMAIL_TAKEN",
+      "message": "This email is already registered.",
+      "details": {}
+    }
+  }
+}
