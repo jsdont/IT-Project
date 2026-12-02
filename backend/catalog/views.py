@@ -171,3 +171,21 @@ class AuthorPublishView(APIView):
         if book.status != Book.Status.PUBLISHED:
             services.publish(book)
         return Response(author_book_detail(_fresh(book.id), request))
+
+
+# ---------- Public catalog (US-03A) ----------
+
+def visible_book(request, book_id):
+    """Published book, or the requester's own draft; otherwise 404."""
+    book = get_object_or_404(detail_queryset(), pk=book_id)
+    user = request.user
+    if book.status != Book.Status.PUBLISHED and not (user.is_authenticated and book.author_id == user.id):
+        raise ApiError(404, "NOT_FOUND", "Not found.")
+    return book
+
+
+class BookDetailView(APIView):
+    def get(self, request, book_id):
+        from .representations import book_detail
+
+        return Response(book_detail(visible_book(request, book_id), request))
