@@ -6,6 +6,10 @@ Readers can find a book, read a free sample and make one simulated purchase to u
 
 Rassul owns the Django REST Framework and SQLite backend. Doni owns the HTML, CSS and JavaScript frontend. The [master plan](docs/MASTER-PLAN.md) and [API contract](docs/API-CONTRACT.md) describe Release 1.
 
+## Run the full application on Windows
+
+Double-click `start-project.cmd` with Python 3.10–3.13 installed. It starts or reuses Django on port 8000 and the frontend on port 5500, then opens the live application. The first run on a fresh checkout installs the backend dependencies and seeds a new SQLite database. Later runs preserve your users, books and purchases. To start or check both servers without opening a browser, run `.\start-project.cmd -NoBrowser` from PowerShell.
+
 ## Start the frontend
 
 From the repository root, choose one of these launchers. Use a modern browser.
