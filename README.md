@@ -28,6 +28,18 @@ The selected mode persists as you navigate. Switching modes clears the active lo
 
 Keep the frontend server running. Open a second terminal in the repository root. Use Python 3.10–3.13. The commands below use 3.12 and assume a fresh checkout.
 
+**Windows PowerShell**
+
+```powershell
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py seed_demo
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+```
+
 **macOS or Linux**
 
 ```sh
