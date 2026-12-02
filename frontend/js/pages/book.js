@@ -19,7 +19,10 @@ async function load() {
     book = await api.get(`/books/${bookId}/`);
     stop();
     render();
-    if (location.hash === "#buy" && canBuy()) startPurchase();
+    if (location.hash === "#buy") {
+      history.replaceState(null, "", location.pathname + location.search); // open the modal only once
+      if (canBuy()) startPurchase();
+    }
   } catch (err) {
     stop();
     if (err.status === 404) {
