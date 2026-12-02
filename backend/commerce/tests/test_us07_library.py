@@ -41,6 +41,15 @@ class US07LibraryTests(APITestCase):
         buy(self.reader, b)
         self.assertEqual([i["book_id"] for i in self.client.get("/api/v1/library/").data], [b.id, a.id])
 
+    def test_us07_same_timestamp_newest_purchase_first(self):
+        from commerce.models import Entitlement
+
+        a, b = make_book(), make_book()
+        buy(self.reader, a)
+        buy(self.reader, b)
+        Entitlement.objects.filter(user=self.reader).update(granted_at=Entitlement.objects.first().granted_at)
+        self.assertEqual([i["book_id"] for i in self.client.get("/api/v1/library/").data], [b.id, a.id])
+
     def test_us07_requires_auth(self):
         self.client.credentials()
         self.assertEqual(self.client.get("/api/v1/library/").status_code, 401)

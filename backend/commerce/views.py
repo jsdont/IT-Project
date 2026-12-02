@@ -103,7 +103,7 @@ class LibraryView(APIView):
                     "languages": sorted((ed.language_id for ed in book.editions.all()), key=lang_sort),
                     "progress": progress.get(book.id),
                     "granted_at": iso(ent.granted_at),
-                    "_granted": ent.granted_at,
+                    "_granted": (ent.granted_at, ent.id),  # id breaks ties (coarse clocks, e.g. Windows)
                 }
             )
         items.sort(key=lambda i: i["_granted"], reverse=True)
