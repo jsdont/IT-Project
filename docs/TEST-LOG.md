@@ -37,10 +37,12 @@ stay on the current text.", selector back to English, B3-S3 stays at the top. �
 
 | Request | Times |
 |---|---|
-| `GET /reader/1/content/?lang=en` | 5.3 / 2.9 / 2.5 ms |
-| `GET /reader/1/content/?lang=ru` | 2.5 / 2.4 / 2.4 ms |
-| `GET /reader/1/segments/B1-S2/?lang=ru` | 2.3 / 2.3 / 2.3 ms |
-| `GET /reader/3/segments/B3-S3/?lang=ru` (404) | 2.4 / 2.3 / 2.2 ms |
+| `GET /reader/<book1>/content/?lang=en` | 5.3 / 2.9 / 2.5 ms |
+| `GET /reader/<book1>/content/?lang=ru` | 2.5 / 2.4 / 2.4 ms |
+| `GET /reader/<book1>/segments/B1-S2/?lang=ru` | 2.3 / 2.3 / 2.3 ms |
+| `GET /reader/<book3>/segments/B3-S3/?lang=ru` (404) | 2.4 / 2.3 / 2.2 ms |
+
+(`<book1>`, `<book3>` = database ids of Books 1 and 3 after `seed_demo --reset`; they grow with every reset.)
 
 Limits: content ≤ 300 ms, segment ≤ 100 ms. ✅
 
