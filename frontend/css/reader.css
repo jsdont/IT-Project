@@ -164,3 +164,18 @@ html.pre-theme-sepia body {
     visibility: hidden;
   }
 }
+
+/* Short labels on phones; the full text stays available to screen readers */
+.show-narrow-sr {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .reader-bar .hide-narrow {
+    display: none;
+  }
+
+  .reader-bar .show-narrow-sr {
+    display: inline;
+  }
+}

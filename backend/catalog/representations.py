@@ -31,8 +31,10 @@ def owned_book_ids(user, book_ids):
 
 
 def demand_for(book_ids, user):
-    """{(book_id, lang): (count, requested_by_me)} (wired to demand in BE-16)."""
-    return {}
+    """{(book_id, lang): (count, requested_by_me)}."""
+    from demand.services import demand_map
+
+    return demand_map(book_ids, user)
 
 
 def book_list_item(book, request):

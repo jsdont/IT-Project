@@ -115,9 +115,7 @@ function renderBarMinimal() {
 function renderBar() {
   langSelect = el("select", { id: "reader-lang", class: "input", "aria-label": "Language (Alt+L)" }, [
     ...state.book.editions.map((e) => el("option", { value: e.language }, e.language_name)),
-    ...state.book.missing_languages.map((m) =>
-      el("option", { value: m.language, disabled: true },
-        `${m.language_name} — Unavailable · ${m.request_count} ${m.request_count === 1 ? "request" : "requests"}`)),
+    ...state.book.missing_languages.map((m) => el("option", { value: m.language, disabled: true }, missingLabel(m))),
   ]);
   langSelect.addEventListener("change", () => switchLanguage(langSelect.value));
 
@@ -125,14 +123,87 @@ function renderBar() {
   panel = buildSettingsPanel();
   aa.addEventListener("click", () => togglePanel(aa));
 
-  bar.replaceChildren(
-    el("a", { class: "btn btn-link", href: href("library.html") }, "← Library"),
+  let req = null;
+  if (state.book.missing_languages.length) {
+    req = el("button", { class: "btn", type: "button", "aria-expanded": "false", "aria-controls": "request-panel", title: "Request a translation" }, [
+      el("span", { "aria-hidden": "true" }, "＋"),
+      el("span", { class: "hide-narrow" }, " Request translation"),
+      el("span", { class: "visually-hidden show-narrow-sr" }, "Request translation"),
+    ]);
+    requestPanel = el("div", { id: "request-panel", class: "settings-panel", role: "dialog", "aria-label": "Request a translation", hidden: true });
+    req.addEventListener("click", () => toggleRequestPanel(req));
+    renderRequestPanel();
+  }
+
+  bar.replaceChildren(...[
+    el("a", { class: "btn btn-link", href: href("library.html"), "aria-label": "Back to library" }, ["←", el("span", { class: "hide-narrow" }, " Library")]),
     el("span", { class: "reader-title", title: state.book.title }, state.book.title),
     el("label", { for: "reader-lang", class: "visually-hidden" }, "Language"),
     langSelect,
+    req,
     aa,
     panel,
+    requestPanel,
+  ].filter(Boolean));
+}
+
+/* ---------- translation demand in the reader (US-10A, US-10B) ---------- */
+let requestPanel = null;
+
+function missingLabel(m) {
+  return `${m.language_name} — Unavailable · ${m.request_count} ${m.request_count === 1 ? "request" : "requests"}`;
+}
+
+function renderRequestPanel() {
+  requestPanel.replaceChildren(
+    el("p", { class: "muted" }, "Not available yet. Tell the author you want it — the text you are reading stays on screen."),
+    ...state.book.missing_languages.map((m) =>
+      el("div", { class: "stack", style: "margin-bottom:var(--space-3)" }, [
+        el("div", {}, [el("strong", {}, m.language_name), " · ",
+          el("span", { class: "demand-count", "aria-live": "polite" }, `${m.request_count} ${m.request_count === 1 ? "reader wants" : "readers want"} this`)]),
+        m.requested_by_me
+          ? el("button", { class: "btn", type: "button", disabled: true }, "Requested ✓")
+          : el("button", { class: "btn btn-primary", type: "button", onclick: (e) => requestTranslation(m, e.currentTarget) },
+              `Request ${m.language_name} translation`),
+      ]),
+    ),
   );
+}
+
+async function requestTranslation(m, btn) {
+  btn.disabled = true;
+  try {
+    const res = await api.post(`/books/${bookId}/translation-requests/`, { language: m.language });
+    m.requested_by_me = true;
+    m.request_count = res.request_count;
+    try {
+      for (const d of await api.get(`/books/${bookId}/demand/`)) {
+        const x = state.book.missing_languages.find((y) => y.language === d.language);
+        if (x) Object.assign(x, d);
+      }
+    } catch {
+      /* keep the POST's numbers */
+    }
+    for (const x of state.book.missing_languages) {
+      const opt = langSelect.querySelector(`option[value="${x.language}"]`);
+      if (opt) opt.textContent = missingLabel(x);
+    }
+    renderRequestPanel();
+    requestPanel.querySelector("button")?.focus();
+    toast(res.created ? "Request saved — thank you!" : "You have already requested this translation.", "success");
+  } catch (err) {
+    btn.disabled = false;
+    toast(err.code === "LANGUAGE_AVAILABLE" ? "This language is already available." : err.message, "error");
+  }
+}
+
+function toggleRequestPanel(button, force) {
+  const open = force ?? requestPanel.hidden;
+  if (open && panel && !panel.hidden) togglePanel(bar.querySelector('[aria-controls="settings-panel"]'), false);
+  requestPanel.hidden = !open;
+  button.setAttribute("aria-expanded", String(open));
+  if (open) requestPanel.querySelector("button:not([disabled])")?.focus();
+  else button.focus();
 }
 
 function renderText(content) {
@@ -378,6 +449,7 @@ function refreshPanel() {
 
 function togglePanel(button, force) {
   const open = force ?? panel.hidden;
+  if (open && requestPanel && !requestPanel.hidden) toggleRequestPanel(bar.querySelector('[aria-controls="request-panel"]'), false);
   panel.hidden = !open;
   button.setAttribute("aria-expanded", String(open));
   if (open) {
@@ -393,5 +465,7 @@ document.addEventListener("keydown", (e) => {
     langSelect?.focus();
   } else if (e.key === "Escape" && panel && !panel.hidden) {
     togglePanel(bar.querySelector('[aria-controls="settings-panel"]'), false);
+  } else if (e.key === "Escape" && requestPanel && !requestPanel.hidden) {
+    toggleRequestPanel(bar.querySelector('[aria-controls="request-panel"]'), false);
   }
 });
