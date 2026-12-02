@@ -5,6 +5,7 @@ from . import views
 urlpatterns = [
     path("languages/", views.LanguageListView.as_view()),
     path("genres/", views.GenreListView.as_view()),
+    path("books/", views.BookListView.as_view()),
     path("books/<int:book_id>/", views.BookDetailView.as_view()),
     path("books/<int:book_id>/sample/", views.BookSampleView.as_view()),
     path("author/books/", views.AuthorBookListView.as_view()),
