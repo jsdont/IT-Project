@@ -189,3 +189,25 @@ class BookDetailView(APIView):
         from .representations import book_detail
 
         return Response(book_detail(visible_book(request, book_id), request))
+
+
+class BookSampleView(APIView):
+    """US-03B: only the first `sample_segments` segments ever leave the server."""
+
+    def get(self, request, book_id):
+        book = visible_book(request, book_id)
+        lang = (request.query_params.get("lang") or book.original_language_id).strip()
+        edition = next((e for e in book.editions.all() if e.language_id == lang), None)
+        if edition is None:
+            raise ApiError(404, "EDITION_NOT_FOUND", f"No edition in language '{lang}'.")
+        total = edition.segments.count()
+        segments = edition.segments.order_by("order")[: book.sample_segments]
+        return Response(
+            {
+                "book_id": book.id,
+                "language": lang,
+                "total_segments": total,
+                "segments": [{"key": s.key, "order": s.order, "text": s.text} for s in segments],
+                "locked": total > book.sample_segments,
+            }
+        )
