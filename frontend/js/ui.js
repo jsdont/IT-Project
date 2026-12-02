@@ -104,7 +104,7 @@ export function setFieldErrors(form, details = {}) {
 }
 
 export function clearFieldErrors(form) {
-  qsa(".field-error", form).forEach((n) => n.remove());
+  qsa(".field-error:not(.form-error)", form).forEach((n) => n.remove());
   qsa(".has-error", form).forEach((n) => n.classList.remove("has-error"));
   qsa("[aria-invalid]", form).forEach((n) => {
     n.removeAttribute("aria-invalid");

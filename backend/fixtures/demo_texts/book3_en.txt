@@ -1,0 +1,8 @@
+##SEG B3-S1
+This is a test book. Its Russian edition deliberately misses the third segment.
+
+##SEG B3-S2
+Use it to check the alignment error when switching languages.
+
+##SEG B3-S3
+The reader must stay on this passage and show an alignment error instead of jumping elsewhere.

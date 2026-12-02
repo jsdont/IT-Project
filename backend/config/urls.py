@@ -8,6 +8,8 @@ from core.views import api_not_found, health
 
 api_v1 = [
     path("health/", health),
+    path("", include("accounts.urls")),
+    path("", include("catalog.urls")),
 ]
 
 urlpatterns = [
