@@ -22,7 +22,9 @@ function Test-ProjectService($port) {
             $health = Invoke-WebRequest "$api/api/v1/health/" -UseBasicParsing -TimeoutSec 3 -Headers @{Origin=$site}
             if (($health.Content | ConvertFrom-Json).status -ne 'ok' -or $health.Headers['Access-Control-Allow-Origin'] -ne $site) { return $false }
             $schema = Invoke-RestMethod "$api/api/schema/?format=json" -TimeoutSec 5
-            return $schema.info.title -eq 'Multilingual Digital Book Platform API'
+            if ($schema.info.title -ne 'Multilingual Digital Book Platform API') { return $false }
+            $catalog = Invoke-RestMethod "$api/api/v1/books/?page=1" -TimeoutSec 3
+            return $null -ne $catalog.count -and $null -ne $catalog.results
         }
         foreach ($file in @('index.html', 'js/config.js', 'js/api.js')) {
             $response = Invoke-WebRequest "$site/$file" -UseBasicParsing -TimeoutSec 3
@@ -142,7 +144,10 @@ try {
     }
     $url = "$site/?demo=0"
     Write-Host "Django and frontend are ready: $url"
-    if (!$NoBrowser) { Start-Process $url }
+    if (!$NoBrowser) {
+        try { Start-Process $url }
+        catch { Write-Warning "Could not open the default browser. Open $url to continue." }
+    }
 } catch {
     foreach ($process in $started) { Stop-StartedService $process }
     [Console]::Error.WriteLine($_.Exception.Message)
