@@ -59,3 +59,50 @@ class OrderSimulateView(APIView):
             ent = order.entitlement
             entitlement = {"book_id": ent.book_id, "granted_at": iso(ent.granted_at)}
         return Response({"id": order.id, "status": order.status, "entitlement": entitlement})
+
+
+def progress_for(user, book_ids):
+    """{book_id: progress dict} — wired to reading.ReadingProgress in BE-13."""
+    return {}
+
+
+class LibraryView(APIView):
+    """US-07: every owned book exactly once, recently read first."""
+
+    permission_classes = [IsAuthenticatedApi]
+
+    def get(self, request):
+        from catalog.representations import author_name, cover_url, lang_sort
+
+        from .models import Entitlement
+
+        ents = list(
+            Entitlement.objects.filter(user=request.user)
+            .select_related("book__author__author_profile")
+            .prefetch_related("book__editions")
+        )
+        progress = progress_for(request.user, [e.book_id for e in ents])
+        items = []
+        for ent in ents:
+            book = ent.book
+            items.append(
+                {
+                    "book_id": book.id,
+                    "title": book.title,
+                    "author_name": author_name(book.author),
+                    "cover_url": cover_url(book, request),
+                    "languages": sorted((ed.language_id for ed in book.editions.all()), key=lang_sort),
+                    "progress": progress.get(book.id),
+                    "granted_at": iso(ent.granted_at),
+                    "_granted": ent.granted_at,
+                }
+            )
+        items.sort(key=lambda i: i["_granted"], reverse=True)
+        items.sort(key=lambda i: (i["progress"] is None, _neg_ts(i["progress"])))
+        for i in items:
+            del i["_granted"]
+        return Response(items)
+
+
+def _neg_ts(progress):
+    return -progress["_ts"] if progress else 0
