@@ -154,3 +154,36 @@ Criterion: ≥ 3 of 4 succeed within 5 minutes.
 ## Blockers
 
 None for the code. Open item for the team: the O4 user test above.
+
+## Final acceptance (plan §9)
+
+**9.1 risks:** mapping (tests US-05B/US-09, TC-11/29) ✅ · no full text without purchase (US-03B, US-06 Sc.2, US-08;
+TC-14/26) ✅ · frontend = backend (all TCs on the real API) ✅ · switch < 2 s (O3, max 7 ms) ✅ · no double purchase /
+request (US-06 Sc.3, US-10A; TC-21/32) ✅ · no fallback to the chapter start (TC-29) ✅ · demo texts in
+`backend/catalog/fixtures/demo_texts/` were written from scratch for this project, each book has a `rights_note` ✅ ·
+no secrets or junk in git (`git ls-files | grep -E "db.sqlite3|\.env$|media/|\.venv"` → empty) ✅ · scope kept to
+Release 1 (BACKLOG-LATER in README) ✅.
+
+**9.2 Definition of Done:** all 13 Release 1 stories (US-01, 02, 03A, 03B, 04, 05A, 05B, 06, 07, 08, 09, 10A, 10B)
+have green backend tests, their TCs pass on the real API with 401/403/4xx states shown in the UI, are logged here,
+have no open defects and are merged into `main`.
+
+**9.3 checklist**
+
+| Item | Status |
+|---|---|
+| O1 — 13 Must stories done | ✅ |
+| O2 — `seed_demo`: 2 published books × 2 languages × 3 shared segment IDs, each with `rights_note` | ✅ |
+| O3 — 12/12 switches, same segment, ≤ 2000 ms | ✅ |
+| O4 — user test ≥ 3/4 within 5 min | ⏳ not run (needs 4 outside participants — see "O4 user test") |
+| O5 — USD 0: only free tools, no paid APIs or hosting | ✅ |
+| Failed payment gives no access; a repeated request does not raise the counter | ✅ |
+| `python manage.py test` — 0 failures (96 tests) | ✅ |
+| Every GWT scenario mapped to a test or TC | ✅ (table above) |
+| README works from scratch (fresh clone: venv → install → migrate → seed → 96 tests OK) | ✅ |
+| `docs/API-CONTRACT.md` matches the code (+ implementation notes) | ✅ |
+| `docs/DEMO-SCRIPT.md`, `docs/screenshots/` (375 + 1280 for every screen) | ✅ |
+| No `db.sqlite3`, `.env`, `media/`, `.venv/` in git | ✅ |
+| Tag `v1.0-mvp` on the final `main` commit | ✅ |
+| Demo path ≤ 5 min; second laptop; each member can explain their part | ⏳ team (rehearsal) |
+| Release 2 (BE-20, FE-17) | not started — only after O4 passes (plan §7.7) |
