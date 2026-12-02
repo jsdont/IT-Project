@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reader · Multilingual Books</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/reader.css">
+  <script>
+    // Apply the cached reader settings before first paint (no flash of the wrong theme).
+    try {
+      const s = JSON.parse(localStorage.getItem("mb_reader_settings") || "null");
+      if (s && ["sepia", "dark"].includes(s.theme)) document.documentElement.classList.add("pre-theme-" + s.theme);
+    } catch (e) {}
+  </script>
+</head>
+<body class="reader-page">
+  <header id="reader-bar" class="reader-bar"></header>
+  <main id="main" class="reader-main"></main>
+  <footer id="reader-status" class="reader-status" aria-live="polite"></footer>
+  <script type="module" src="js/pages/reader.js"></script>
+</body>
+</html>

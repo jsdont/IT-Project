@@ -62,8 +62,15 @@ class OrderSimulateView(APIView):
 
 
 def progress_for(user, book_ids):
-    """{book_id: progress dict} — wired to reading.ReadingProgress in BE-13."""
-    return {}
+    """{book_id: progress dict}; "_ts" is a sort key stripped before the response."""
+    from reading.models import ReadingProgress
+
+    rows = ReadingProgress.objects.filter(user=user, book_id__in=book_ids)
+    return {
+        p.book_id: {"language": p.language_id, "segment_key": p.segment_key, "updated_at": iso(p.updated_at),
+                    "_ts": p.updated_at.timestamp()}
+        for p in rows
+    }
 
 
 class LibraryView(APIView):
@@ -101,6 +108,8 @@ class LibraryView(APIView):
         items.sort(key=lambda i: (i["progress"] is None, _neg_ts(i["progress"])))
         for i in items:
             del i["_granted"]
+            if i["progress"]:
+                i["progress"].pop("_ts", None)
         return Response(items)
 
 

@@ -1,0 +1,166 @@
+/* Reader (FE-11, FE-12). Settings are applied through CSS variables on <body>. */
+
+body.reader-page {
+  --reader-font: var(--font-serif);
+  --reader-size: 18px;
+  --reader-lh: 1.6;
+  --reader-bar-h: 56px;
+}
+
+html.pre-theme-dark body {
+  background: #15181c;
+}
+
+html.pre-theme-sepia body {
+  background: #f4ecd8;
+}
+
+.reader-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: nowrap; /* one row at 375 px too: the anchor math assumes a 56 px bar */
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--reader-bar-h);
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.reader-bar .reader-title {
+  font-weight: 700;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reader-bar select,
+.reader-bar .btn {
+  min-height: 44px;
+  flex: 0 0 auto;
+}
+
+.reader-bar select {
+  width: auto;
+  max-width: 11rem;
+}
+
+@media (min-width: 600px) {
+  .reader-bar {
+    padding: 0 var(--space-4);
+    gap: var(--space-3);
+  }
+}
+
+.reader-main {
+  max-width: 72ch;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) 100vh; /* lets the last segment scroll to the top */
+}
+
+.reader-text {
+  font-family: var(--reader-font);
+  font-size: var(--reader-size);
+  line-height: var(--reader-lh);
+}
+
+.reader-text .seg {
+  scroll-margin-top: calc(var(--reader-bar-h) + 8px);
+  padding: var(--space-2) var(--space-3);
+  margin: 0 calc(-1 * var(--space-3)) var(--space-3);
+  border-radius: var(--radius-sm);
+  transition: background-color 0.6s ease;
+}
+
+.reader-text .seg p:last-child {
+  margin-bottom: 0;
+}
+
+.reader-text .seg--flash {
+  background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-text .seg {
+    transition: none;
+  }
+}
+
+.reader-status {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--space-2) var(--space-4);
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.reader-alert {
+  position: sticky;
+  top: calc(var(--reader-bar-h) + 8px);
+  z-index: 10;
+}
+
+/* Settings panel */
+.settings-panel {
+  position: fixed;
+  top: calc(var(--reader-bar-h) + 4px);
+  right: var(--space-3);
+  left: var(--space-3);
+  z-index: 30;
+  max-width: 340px;
+  margin-left: auto;
+  padding: var(--space-4);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.settings-panel[hidden] {
+  display: none;
+}
+
+.settings-panel fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+
+.settings-panel legend {
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.seg-group {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.seg-group .btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+.settings-panel input[type="range"] {
+  width: 100%;
+}
+
+@media (max-width: 479px) {
+  /* not enough room for a readable title next to the controls; the page <title> still names the book */
+  .reader-bar .reader-title {
+    flex: 1 1 0;
+    visibility: hidden;
+  }
+}
