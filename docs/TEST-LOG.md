@@ -2,8 +2,98 @@
 
 ## Results
 
-| TC / test | API (real/mock) | Result | Defect |
+### Backend automated tests (BE-17)
+
+`cd backend && python manage.py test` → **96 tests, 0 failures** (also passes in a fresh clone set up only from the README).
+
+### Manual test cases TC-01…TC-35 (FE-16)
+
+Run against the **real API** (`seed_demo --reset --with-broken`, `runserver 8000`, `serve.py 5500`) in the
+built-in browser of Claude Code and in headless Chrome (Playwright, system Chrome) for the scripted ones.
+"Mock" marks cases run in mock mode.
+
+| TC | API | Result | Notes / defect |
 |---|---|---|---|
+| TC-01 | real | ✅ | Name in header; after logout *My library* → login; login returns to the library |
+| TC-02 | real | ✅ | "Invalid email or password." above the form; `mb_token` empty. **D-01** fixed (form-level error was wiped) |
+| TC-03 | real | ✅ | "This email is already registered…", stays on the form |
+| TC-04 | real | ✅ | author1 creates a draft → listed as Draft in *My books* |
+| TC-05 | real | ✅ | Missing title / rights → error under the field, no navigation |
+| TC-06 | real | ✅ | author2 opens author1's book → "You cannot edit this book" |
+| TC-07 | real | ✅ | reader1 on `/author/` → "Author account required" |
+| TC-08 | real | ✅ | en (3 segments) and ru added, counts correct |
+| TC-09 | real | ✅ | The language select only offers missing languages, so the duplicate was produced with two tabs on one draft → "An edition in this language already exists" (409 `DUPLICATE_LANGUAGE`) |
+| TC-10 | real | ✅ | "Line 1: the file must start with '##SEG <key>'." |
+| TC-11 | real | ✅ | Check mapping → Русский ❌ Mismatch B1-S3; *Publish* disabled. 422 path (stale tab) → "Still a draft" badge with reasons |
+| TC-12 | real | ✅ | Fixed ru → Published, book in the catalog |
+| TC-13 | real | ✅ | Title, author, genre, price, cover placeholder, en/ru, kk "Unavailable" |
+| TC-14 | real | ✅ | Sample shows 2 of 3 segments + lock; the third segment's text is not in the DOM (nor in the API response) |
+| TC-15 | real | ✅ | `q=steppe` → Steppe Morning; `q=bekova` → Аул под звёздами |
+| TC-16 | real | ✅ | `language=kk&genre=fairy-tale` → only Book 2 |
+| TC-17 | real | ✅ | `kk` + `poetry` → "No books match your search." + working *Clear filters* |
+| TC-18 | real | ✅ | Reload of `?q=bekova&language=kk` keeps both filters and the result |
+| TC-19 | real | ✅ | "Purchase complete — all 2 editions unlocked." + *Open in reader* |
+| TC-20 | real | ✅ | Failure / Cancel → "You were not charged."; *Buy* stays; reader shows "You don't own this book". **D-02** fixed (`#buy` reopened the dialog after closing) |
+| TC-21 | real | ✅ | Triple click on *Pay (success)* → book once in the library |
+| TC-22 | real | ✅ | Library: book once, "Start reading" / "Continue · RU · segment B1-S2" |
+| TC-23 | real | ✅ | reader2 (no purchases) → "Your library is empty." + *Browse catalog* |
+| TC-24 | real | ✅ | Sans, 22 px, dark, segment 2 → reopen `reader.html?book=<id>` → segment 2 at the top, same settings (also with the local copy cleared) |
+| TC-25 | real | ✅ | 375 px: no horizontal scroll, one-row bar, settings reachable. **D-03** fixed (bar wrapped to 3 rows and broke the anchor) |
+| TC-26 | real | ✅ | reader2 opens reader for Book 1 → "You don't own this book" + *Buy* |
+| TC-27 | real | ✅ | en → Русский on B1-S2: ru B1-S2 at the top, highlight, `[switch]` 2–7 ms, settings unchanged |
+| TC-28 | real | ✅ | kk disabled "Қазақша — Unavailable · N requests"; *Request translation* in the bar; text stays |
+| TC-29 | real | ✅ | Book 3, B3-S3, en → ru: "Alignment error…", language and position unchanged |
+| TC-30 | real | ✅ | 12/12, see the O3 table |
+| TC-31 | real | ✅ | Guest → *Request* → `login.html?next=/book.html?id=…` → back on the book after login |
+| TC-32 | real | ✅ | "Requested ✓" survives a reload |
+| TC-33 | real | ✅ | After seed: 3 → request by reader1 → 4 without reload (book page and reader) |
+| TC-34 | real | ✅ | Token removed → `/library.html` → `login.html?next=%2Flibrary.html`. **D-04** fixed: a stale token no longer bounces public pages to login |
+| TC-35 | real | ✅ | Backend unreachable → "Cannot reach the server. Is the backend running?" + *Retry*; Retry loads the catalog once it is back (simulated by blocking `127.0.0.1:8000` in Playwright) |
+
+### Defects found and fixed
+
+| ID | Where | Defect | Fix |
+|---|---|---|---|
+| D-01 | FE-02 | Login/registration error above the form disappeared | `clearFieldErrors` keeps `.form-error` |
+| D-02 | FE-09 | Arriving with `#buy` reopened the payment dialog after it was closed | hash cleared after the first open |
+| D-03 | FE-11 | Reader bar wrapped on 375 px; anchor and scroll offset were wrong | one-row bar, short labels on phones |
+| D-04 | FE-02 | Stale token sent every public page to login | public GETs retry anonymously once |
+| D-05 | BE-13 | Empty progress returned an empty body instead of `null` | literal JSON `null` |
+| D-06 | FE-11 | Last segments could not scroll to the top, so progress could not be saved on them | bottom padding 100vh |
+
+No open defects.
+
+### Accessibility and responsiveness (plan §8.3, FE-15)
+
+- [x] 375 / 768 / 1280 px: no horizontal scroll on any of the 10 screens; buttons, links styled as buttons and selects ≥ 44×44 px (scripted check, all screens, all three widths).
+- [x] Every input/select/textarea has a `<label>` (or `aria-label`); field errors are linked with `aria-describedby`.
+- [x] Tab order follows the layout; `:focus-visible` outline; the payment dialog traps focus and closes on Esc; reader panels close on Esc; `Alt+L` focuses the language selector.
+- [x] Contrast ≥ 4.5:1 — computed from the theme tokens: light text 15.1, muted 5.6, accent 6.4; sepia text 11.1, muted 5.7; dark text 14.8, muted 8.2, accent 7.9; error text 5.6.
+- [x] `<article lang="…">` in the reader and the sample; Kazakh letters (ә ғ қ ң ө ұ ү һ і) render in Book 2.
+- [x] Covers: `alt="Cover of <title>"`; placeholder `alt=""`.
+- [x] Toasts and demand counters use `aria-live="polite"`; the alignment error uses `role="alert"`.
+
+Screenshots of every screen at 375 and 1280 px: [`docs/screenshots/`](screenshots/).
+
+### GWT scenario → test
+
+| Story / scenario | Test |
+|---|---|
+| US-01 Sc.1 login, Sc.2 wrong password, Sc.3 duplicate email | `accounts/tests/test_us01_auth.py`: `test_us01_sc1_login_ok_me_returns_account`, `test_us01_sc1_logout_then_private_401`, `test_us01_sc2_wrong_password_401_no_token`, `test_us01_sc3_duplicate_email_409_single_account` |
+| US-04 Sc.1–3 | `catalog/tests/test_us04_author_books.py`: `test_us04_sc1_create_draft_under_profile`, `test_us04_sc2_missing_title_400`, `test_us04_sc3_other_author_patch_403_unchanged` (+ role, price, cover) |
+| US-05A editions | `catalog/tests/test_us05_editions_publish.py`: `test_us05a_*`, `test_parser_*` |
+| US-05B publish rules | `catalog/tests/test_us05_editions_publish.py`: `test_us05b_*` |
+| US-03A book page | `catalog/tests/test_us03a_book_page.py` |
+| US-03B sample | `catalog/tests/test_us03b_sample.py` |
+| US-02 search / filters | `catalog/tests/test_us02_catalog.py` |
+| US-06 Sc.1 success, Sc.2 failure/cancel, Sc.3 idempotent | `commerce/tests/test_us06_purchase.py`: `test_us06_sc1_success_grants_both_editions`, `test_us06_sc2_failure_and_cancel_grant_nothing`, `test_us06_sc3_repeat_success_is_idempotent` (+ ORDER_FINAL, ALREADY_OWNED, foreign order, pending reuse) |
+| US-07 library | `commerce/tests/test_us07_library.py`, `reading/tests/test_us08_reader.py::test_us08_library_shows_progress_and_sorts_recent_first` |
+| US-08 reader, progress, settings | `reading/tests/test_us08_reader.py` (incl. `test_us08_progress_and_settings_restored`, `test_us08_at_most_five_queries`) |
+| US-09 Sc.1 same segment, Sc.3 missing segment | `reading/tests/test_us09_segments.py`: `test_us09_sc1_same_key_in_other_language`, `test_us09_sc3_missing_segment_never_returns_another` |
+| US-10A request | `demand/tests/test_us10_demand.py`: `test_us10a_*` |
+| US-10B demand counter | `demand/tests/test_us10_demand.py`: `test_us10b_three_then_four`, `test_us10b_demand_endpoint_matches_detail`, `test_us10b_seed_demo_shows_three` |
+| End-to-end path (§8.4) | `core/tests/test_e2e.py::test_full_path_register_buy_read_switch_request` |
+| US-09 Sc.2 (kk unavailable), UI parts of all stories | manual TC-13, TC-28 and the rest of the table above |
 
 ## O3 table
 
@@ -48,8 +138,19 @@ Limits: content ≤ 300 ms, segment ≤ 100 ms. ✅
 
 ## O4 user test
 
-_See plan §8.5._
+**Not run.** It needs four people who did not take part in development (plan §8.5), so it has to be done by the team.
+Card text: "Find a book in Russian, buy it with the test payment, open it from your library, switch to English, and
+request a Kazakh translation." Before each participant: `python manage.py seed_demo --reset`, new account.
+
+| # | Participant | Success (yes/no) | Time | Where they hesitated |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+| 4 | | | | |
+
+Criterion: ≥ 3 of 4 succeed within 5 minutes.
 
 ## Blockers
 
-_None._
+None for the code. Open item for the team: the O4 user test above.
