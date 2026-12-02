@@ -12,6 +12,7 @@ api_v1 = [
     path("", include("catalog.urls")),
     path("", include("commerce.urls")),
     path("", include("reading.urls")),
+    path("", include("demand.urls")),
 ]
 
 urlpatterns = [
