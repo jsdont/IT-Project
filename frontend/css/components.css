@@ -386,3 +386,20 @@ table.table {
   align-items: center;
   margin-top: var(--space-5);
 }
+
+/* Book page */
+.book-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+.book-cover {
+  max-width: 260px;
+}
+
+@media (min-width: 600px) {
+  .book-layout {
+    grid-template-columns: 220px 1fr;
+  }
+}
