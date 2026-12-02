@@ -29,7 +29,7 @@ function showFeature(book) {
       el("p", { class: "featured-author" }, `By ${book.author_name}`),
       el("a", { class: "feature-link", href: bookLink(book.id) }, "Explore book →"),
     ]),
-    el("div", { class: "featured-cover", "aria-hidden": "true" }, coverImg(book.cover_url, book.title)),
+    el("div", { class: "featured-cover", "aria-hidden": "true" }, coverImg(book.cover_url, book.title, book.author_name)),
   ]));
 }
 

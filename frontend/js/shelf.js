@@ -17,7 +17,7 @@ export function shelfCard(book, library = false) {
   const segment = progress?.segment_key?.match(/-S(\d+)$/)?.[1] ?? progress?.segment_key;
   const action = progress ? `Continue · ${progress.language.toUpperCase()} · segment ${segment}` : "Start reading";
   return el("article", { class: "shelf-card" }, [
-    el("a", { class: "cover-stage", href: destination, tabindex: "-1", "aria-hidden": "true" }, coverImg(book.cover_url, book.title)),
+    el("a", { class: "cover-stage", href: destination, tabindex: "-1", "aria-hidden": "true" }, coverImg(book.cover_url, book.title, book.author_name)),
     el("div", { class: "card-caption" }, [
       book.genre ? el("div", { class: "book-genre" }, book.genre.name) : null,
       el("h3", {}, el("a", { href: bookLink(id) }, book.title)),

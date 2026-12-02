@@ -1,4 +1,5 @@
 // UI helpers. All user-provided strings go through textContent (never innerHTML).
+import {API_BASE} from "./config.js";
 
 export const qs = (sel, root = document) => root.querySelector(sel);
 export const qsa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -118,10 +119,15 @@ export function clearFieldErrors(form) {
   if (general) general.textContent = "";
 }
 
-export function coverImg(url, title) {
-  return url
-    ? el("img", { class: "cover", src: url, alt: `Cover of ${title}`, loading: "lazy" })
-    : el("img", { class: "cover", src: new URL("../assets/placeholder-cover.svg", import.meta.url), alt: "" });
+const demoCovers = new Map([
+  ["A. Nurlan/Steppe Morning", "steppe-cover.webp"],
+  ["S. Bekova/Аул под звёздами", "aul-cover.webp"],
+]);
+export function coverImg(url, title, authorName) {
+  const fallback = demoCovers.get(authorName + "/" + title);
+  const source = url ? new URL(url, API_BASE).href :
+    new URL("../assets/" + (fallback || "placeholder-cover.svg"), import.meta.url).href;
+  return el("img", {class:"cover", src:source, alt:url || fallback ? `Cover of ${title}` : "", loading:"lazy"});
 }
 
 export function debounce(fn, ms) {

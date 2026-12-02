@@ -123,7 +123,7 @@ async function load() {
     showActions();
     host.replaceChildren(
       el("section", { class: "detail-layout" }, [
-        el("div", { class: "cover-stage detail-cover" }, coverImg(book.cover_url, book.title)),
+        el("div", { class: "cover-stage detail-cover" }, coverImg(book.cover_url, book.title, book.author_name)),
         el("div", { class: "detail-info" }, [
           el("p", { class: "book-genre" }, book.genre.name),
           book.status === "draft" ? el("p", { class: "badge" }, "Draft · Only visible to you") : null,
