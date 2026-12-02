@@ -145,8 +145,8 @@ async function load() {
     );
     if (book.status === "published") renderDemand(demand, id, book.missing_languages);
     if (location.hash === "#buy") {
-      if (book.owned || book.is_mine) forgetBuyHash();
-      else beginOrder();
+      if (isLoggedIn() || book.owned || book.is_mine) forgetBuyHash();
+      if (!book.owned && !book.is_mine && book.status === "published") beginOrder();
     }
   } catch (error) {
     if (error.status === 404) renderEmpty(host, "Book not found.", { label: "Browse catalog", href: href("index.html") });

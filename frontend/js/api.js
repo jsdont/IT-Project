@@ -75,7 +75,7 @@ export async function request(method, path, { json, form, keepalive = false, dem
   if (USE_MOCKS) return mockRequest(method, path);
 
   const headers = { Accept: "application/json" };
-  const token = getToken();
+  const token = method === "POST" && ["/auth/login/", "/auth/register/"].includes(path) ? null : getToken();
   if (token) headers.Authorization = `Token ${token}`;
   let body;
   if (form) body = form;
@@ -107,12 +107,15 @@ export async function request(method, path, { json, form, keepalive = false, dem
   const err = new ApiError(res.status, e.code, e.message, e.details);
   if (res.status === 401 && e.code === "AUTH_REQUIRED") {
     // A stale token also fails on public endpoints: drop it and retry anonymously once.
-    if (token && method === "GET" && !path.startsWith("/auth/") && !path.startsWith("/library") && !path.startsWith("/reader") && !path.startsWith("/author")) {
-      localStorage.removeItem("mb_token");
-      localStorage.removeItem("mb_user");
+    if (token && method === "GET" && /^\/(books|languages|genres)(?:\/|\?|$)/.test(path)) {
+      if (getToken() === token) {
+        localStorage.removeItem("mb_token");
+        localStorage.removeItem("mb_user");
+        window.dispatchEvent(new Event("mb-session-cleared"));
+      }
       return request(method, path, { json, form, keepalive });
     }
-    redirectToLogin();
+    if (token === getToken()) redirectToLogin();
   }
   throw err;
 }

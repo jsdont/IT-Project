@@ -7,6 +7,7 @@ export function renderHeader(active = "") {
   const host = document.getElementById("site-header");
   if (!host) return;
   host.className = "site-header";
+  host.dataset.active = active;
   const user = getUser();
   const loggedIn = isLoggedIn() && user;
 
@@ -29,7 +30,7 @@ export function renderHeader(active = "") {
         el("a", { class: "btn btn-primary", href: href("register.html") }, "Sign up"),
       ]);
 
-  const skip = document.querySelector('a[href="#main"]') ? [] :
+  const skip = Array.from(document.querySelectorAll('a[href="#main"]')).some(a => !host.contains(a)) ? [] :
     [el("a", {class:"skip-link", href:"#main"}, "Skip to content")];
   host.replaceChildren(
     ...skip,
@@ -45,3 +46,5 @@ export function renderHeader(active = "") {
     ]),
   );
 }
+
+window.addEventListener("mb-session-cleared", () => renderHeader(document.getElementById("site-header")?.dataset.active || ""));

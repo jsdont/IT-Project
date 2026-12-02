@@ -1,5 +1,5 @@
 import {api} from "../api.js";
-import {setSession} from "../auth.js";
+import {clearSession, setSession} from "../auth.js";
 import {ROOT, USE_DEMO, href} from "../config.js";
 import {renderHeader} from "../header.js";
 import {clearFieldErrors, el, setFieldErrors} from "../ui.js";
@@ -37,7 +37,8 @@ form.addEventListener("submit",async event=>{
   try {
     const {user,token}=await api.post("/auth/"+form.dataset.action+"/",data);
     setSession(user,token);
-    location.replace(next);
+    const authorHome = registering && user.role === "author" && !new URLSearchParams(location.search).get("next");
+    location.replace(authorHome ? href("author/index.html") : next);
   } catch(error) {
     if (error.code==="EMAIL_TAKEN") {
       setFieldErrors(form,{email:["This email is already registered."]});
@@ -45,6 +46,7 @@ form.addEventListener("submit",async event=>{
     } else if (error.code==="VALIDATION_ERROR" && Object.keys(error.details || {}).length) {
       setFieldErrors(form,error.details);
     } else {
+      if (error.code==="INVALID_CREDENTIALS") { clearSession(); renderHeader(); }
       form.querySelector(".form-error").textContent=error.code==="INVALID_CREDENTIALS" ? "The email or password is incorrect." : error.message;
     }
   } finally {button.disabled=false;form.removeAttribute("aria-busy");}
