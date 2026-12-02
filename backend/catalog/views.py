@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -12,7 +13,9 @@ from core.permissions import IsAuthor, ensure_book_owner
 from . import services
 from .models import Book, BookEdition, Genre, Language, Segment
 from .parsers import ParseError, parse_segmented_text, validate_segment_list
-from .representations import author_book_detail, detail_queryset, lang_sort
+from core.pagination import StandardPagination
+
+from .representations import author_book_detail, book_list_item, detail_queryset, lang_sort
 from .serializers import BookWriteSerializer, GenreSerializer, LanguageSerializer
 
 
@@ -211,3 +214,35 @@ class BookSampleView(APIView):
                 "locked": total > book.sample_segments,
             }
         )
+
+
+class BookListView(APIView):
+    """US-02: public catalog with search and AND-combined filters."""
+
+    def get(self, request):
+        params = request.query_params
+        q = (params.get("q") or "").strip()
+        if len(q) > 100:
+            raise ApiError(400, "VALIDATION_ERROR", "Invalid input.", {"q": ["At most 100 characters."]})
+        qs = Book.objects.filter(status=Book.Status.PUBLISHED)
+        if q:
+            qs = qs.filter(
+                Q(title__icontains=q)
+                | Q(author__author_profile__pen_name__icontains=q)
+                | Q(author__display_name__icontains=q)
+            )
+        language = (params.get("language") or "").strip()
+        if language:
+            qs = qs.filter(editions__language_id=language)
+        genre = (params.get("genre") or "").strip()
+        if genre:
+            qs = qs.filter(genre_id=genre)
+        qs = (
+            qs.distinct()
+            .select_related("author__author_profile", "genre")
+            .prefetch_related(Prefetch("editions", queryset=BookEdition.objects.only("id", "book_id", "language_id")))
+            .order_by("-published_at", "-id")
+        )
+        paginator = StandardPagination()
+        page = paginator.paginate_queryset(qs, request, view=self)
+        return paginator.get_paginated_response([book_list_item(b, request) for b in page])
