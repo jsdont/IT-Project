@@ -60,3 +60,11 @@ class EndToEndTests(APITestCase):
         self.assertEqual([(m["language"], m["request_count"]) for m in before], [("kk", 3)])
         req = self.client.post(f"{api}/books/{book_id}/translation-requests/", {"language": "kk"}, format="json").data
         self.assertEqual((req["request_count"], req["created"]), (4, True))
+
+
+class ApiDocsTests(APITestCase):
+    def test_openapi_schema_and_docs_render(self):
+        schema = self.client.get("/api/schema/")
+        self.assertEqual(schema.status_code, 200)
+        self.assertIn(b"/api/v1/orders/{order_id}/simulate/", schema.content)
+        self.assertEqual(self.client.get("/api/docs/").status_code, 200)
