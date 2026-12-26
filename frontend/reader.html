@@ -12,11 +12,12 @@
   <a class="reader-skip" href="#main">Skip to book</a>
   <header class="reader-bar">
     <div class="reader-bar-inner">
-      <a class="reader-back" href="./library.html"><span aria-hidden="true">←</span> Library</a>
+      <a class="reader-back" href="./library.html" aria-label="Library"><span aria-hidden="true">←</span> <span class="back-label">Library</span></a>
       <span class="reader-bar-title" id="bar-title"></span>
       <div id="tools" class="reader-tools" hidden>
         <label for="language" class="reader-sr">Edition language</label>
         <select id="language" title="Edition language (Alt+L)"></select>
+        <button id="segments-toggle" type="button" aria-controls="passages" aria-pressed="false" title="Show segment boundaries">Segments</button>
         <button id="type-button" class="reader-type-button" type="button" aria-label="Reading settings" title="Reading settings" aria-haspopup="dialog">Aa</button>
       </div>
     </div>
@@ -26,7 +27,7 @@
     <div id="load-state"></div>
     <div id="reading" hidden>
       <header class="reader-book-heading">
-        <div id="edition-caption" class="reader-caption"></div>
+        <div class="reader-caption"><span id="edition-caption"></span><span id="edition-count" class="segment-info"></span></div>
         <h1 id="book-title"></h1>
         <p id="author-name" class="reader-author"></p>
         <button id="demand-button" type="button" aria-haspopup="dialog" hidden>Request translation</button>
@@ -38,7 +39,7 @@
     <div class="reader-footer-inner">
       <button id="prev-segment" type="button" aria-label="Previous segment" title="Previous segment">←</button>
       <div class="reader-position">
-        <span id="position-label"></span>
+        <span id="position-label"><span class="segment-info">Segment </span><span id="position-number"></span></span>
         <progress id="position-meter" aria-label="Reading position" value="1" max="1"></progress>
       </div>
       <button id="next-segment" type="button" aria-label="Next segment" title="Next segment">→</button>
