@@ -17,6 +17,7 @@ const fonts = {
 };
 const languageSelect = byId("language");
 const article = byId("passages");
+const segmentsToggle = byId("segments-toggle");
 const editions = new Map();
 const loadingEditions = new Map();
 let book;
@@ -145,7 +146,7 @@ function recordAnchor(key, immediate = false) {
   if (index < 0) return;
   anchorKey = key;
   const count = current.segments.length;
-  byId("position-label").textContent = `Segment ${index + 1} / ${count}`;
+  byId("position-number").textContent = `${index + 1} / ${count}`;
   byId("position-meter").max = count;
   byId("position-meter").value = index + 1;
   byId("prev-segment").disabled = index === 0;
@@ -196,10 +197,22 @@ function drawEdition(edition) {
   byId("book-title").lang = edition.language;
   byId("bar-title").textContent = edition.edition_title || book.title;
   byId("bar-title").lang = edition.language;
-  byId("edition-caption").textContent = `${langName(edition.language)} · ${edition.segments.length} ${edition.segments.length === 1 ? "segment" : "segments"}`;
+  byId("edition-caption").textContent = langName(edition.language);
+  byId("edition-count").textContent = ` · ${edition.segments.length} ${edition.segments.length === 1 ? "segment" : "segments"}`;
   document.title = `${edition.edition_title || book.title} · Reader`;
   languageSelect.value = edition.language;
   if (observer) nodes.forEach((node) => observer.observe(node));
+}
+
+function toggleSegments() {
+  // Keep the active passage in place when labels above it change the page height.
+  const segment = byId("seg-" + visibleKey());
+  const reference = segment.getBoundingClientRect().top < 63 ? segment.querySelector("p") : segment;
+  const before = reference.getBoundingClientRect().top;
+  const visible = document.body.classList.toggle("show-segments");
+  segmentsToggle.setAttribute("aria-pressed", String(visible));
+  segmentsToggle.title = visible ? "Hide segment boundaries" : "Show segment boundaries";
+  window.scrollBy(0, reference.getBoundingClientRect().top - before);
 }
 
 function scrollToKey(key, highlight = false) {
@@ -325,6 +338,7 @@ async function start() {
 try { applySettings(JSON.parse(localStorage.getItem("mb_reader_settings")) || defaults); }
 catch { applySettings(defaults); }
 languageSelect.addEventListener("change", () => switchTo(languageSelect.value));
+segmentsToggle.addEventListener("click", toggleSegments);
 byId("type-button").addEventListener("click", () => byId("settings-dialog").showModal());
 for (const id of ["demand-button", "footer-demand"]) {
   byId(id).addEventListener("click", () => byId("demand-dialog").showModal());

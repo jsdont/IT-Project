@@ -44,18 +44,21 @@
   flex: none; color: var(--leaf); text-decoration: none; font-weight: 650; min-height: 44px;
   display: inline-flex; gap: 7px; align-items: center;
 }
-.reader-back span {font-size: 1.2em;}
+.reader-back [aria-hidden] {font-size: 1.2em;}
 .reader-bar-title {
   color: var(--quiet); font: italic 1rem Georgia, serif;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .reader-tools {margin-left: auto; display: flex; align-items: center; gap: 8px;}
-.reader-tools select, .reader-type-button, .reader-setting select, .reader-stepper button {
+.reader-tools select, .reader-tools button, .reader-setting select, .reader-stepper button {
   padding: 6px 10px; border-radius: 7px; border: 1px solid var(--rule);
   background-color: var(--panel); min-height: 40px; width: auto;
 }
 .reader-tools select {max-width: min(35vw, 230px); text-overflow: ellipsis;}
 button.reader-type-button {font: 600 1.05rem Georgia, serif; color: var(--leaf); min-width: 42px;}
+#segments-toggle {color: var(--leaf); font-size: .88rem; font-weight: 600;}
+#segments-toggle:hover {border-color: var(--leaf);}
+#segments-toggle[aria-pressed="true"] {background: var(--leaf); border-color: var(--leaf); color: var(--panel);}
 .reader-main {width: min(100%, 860px); margin: auto; padding: 0 clamp(20px, 6vw, 75px);}
 .reader-book-heading {padding: clamp(32px, 7vw, 84px) 0 clamp(24px, 4vw, 46px); border-bottom: 1px solid var(--rule);}
 .reader-caption, .segment-label {color: var(--quiet); font: 650 .72rem/1.4 var(--font-sans, system-ui); letter-spacing: .12em; text-transform: uppercase;}
@@ -66,12 +69,15 @@ button.reader-type-button {font: 600 1.05rem Georgia, serif; color: var(--leaf);
   text-underline-offset: 4px; min-height: 42px; padding: 4px 1px; font-size: .85rem;
 }
 #passages {max-width: 68ch; margin: 0 auto; overflow-wrap: anywhere; font: var(--reader-size)/var(--reader-lh) var(--reader-font); color: var(--ink);}
-#passages .seg {position: relative; padding: 24px 0 12px; scroll-margin-top: 64px; border-bottom: 1px solid var(--rule);}
-#passages .seg:last-child {border-bottom: 0;}
-#passages .seg p {margin: 12px 0 15px; white-space: pre-wrap; color: var(--ink);}
-#passages .seg--flash {animation: passage-arrival 1.5s ease-out;}
+#passages .seg {padding: .5lh 0; scroll-margin-top: 64px;}
+#passages .seg p {margin: 0; white-space: pre-wrap; color: var(--ink);}
+.reading-room:not(.show-segments) :is(.segment-label, .segment-info) {display: none;}
+.show-segments #passages .seg {padding: 24px 0;}
+.show-segments #passages .seg:not(:last-child) {border-bottom: 1px solid var(--rule);}
+.show-segments .segment-label {margin-bottom: 12px;}
+.show-segments #passages .seg--flash {animation: passage-arrival 1.5s ease-out;}
 @keyframes passage-arrival {from {background: var(--mark);} to {background: transparent;}}
-@media (prefers-reduced-motion: reduce) {#passages .seg--flash {animation: none; box-shadow: -3px 0 var(--leaf);}}
+@media (prefers-reduced-motion: reduce) {.show-segments #passages .seg--flash {animation: none; box-shadow: -3px 0 var(--leaf);}}
 /* Even the final short passage can be aligned at the top and reopened in place. */
 #reading::after {content: ""; display: block; height: calc(100vh - 120px); height: calc(100svh - 120px); pointer-events: none;}
 .reader-footer {
@@ -115,21 +121,11 @@ button.reader-type-button {font: 600 1.05rem Georgia, serif; color: var(--leaf);
 .theme-dot.light {background: #fbf9f2;} .theme-dot.sepia {background: #ebdbc0;} .theme-dot.dark {background: #17241e;}
 @media (max-width: 599px) {
   .reader-bar-title {display: none;}
-  .reader-tools select {max-width: 45vw;}
+  .reader-tools {min-width: 0; gap: 6px;}
+  .reader-tools select {min-width: 0; max-width: 36vw; padding-inline: 6px;}
   .reader-dialog {padding: 18px;}
 }
-
-/* Short labels on phones; the full text stays available to screen readers */
-.show-narrow-sr {
-  display: none;
-}
-
-@media (max-width: 599px) {
-  .reader-bar .hide-narrow {
-    display: none;
-  }
-
-  .reader-bar .show-narrow-sr {
-    display: inline;
-  }
+@media (max-width: 359px) {
+  .reader-back {min-width: 32px;}
+  .reader-back .back-label {display: none;}
 }
