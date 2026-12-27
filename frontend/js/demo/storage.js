@@ -1,4 +1,5 @@
 import { createSeed } from "./seed.js";
+import { addClassics } from "./classics.js";
 
 let opened;
 let initialized;
@@ -38,7 +39,10 @@ function exclusive(action) {
 }
 export async function withState(changes, action) {
   if (!initialized) initialized = exclusive(async () => {
-    if (!await read()) await write(await createSeed());
+    const saved = await read();
+    const state = saved || await createSeed();
+    const added = await addClassics(state);
+    if (!saved || added) await write(state);
   }).catch(error => { initialized = null; throw error; });
   await initialized;
   async function run() {

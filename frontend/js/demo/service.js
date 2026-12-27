@@ -1,14 +1,46 @@
 import { withState } from "./storage.js";
+import { colors } from "../avatar.js";
 import { acknowledgeReaderEdits, hasReaderEdits, readerEdits } from "./reader-recovery.js";
 import { passwordDigest } from "./seed.js";
 import { authorRequest } from "./author.js";
-import { card, catalog, details, editionFor, fail, findBook, hasAccess, invalid, missingLanguages, now } from "./books.js";
+import { catalog, details, editionFor, fail, findBook, hasAccess, invalid, library, missingLanguages, now, wishlistRequest } from "./books.js";
 
 function requireUser(user) {
   if (!user) fail(401,"AUTH_REQUIRED","Please log in to continue.");
 }
-function publicUser({id,email,display_name,role}) { return {id,email,display_name,role}; }
-async function account(state,action,data,token,user) {
+function publicUser({id,email,display_name,role,avatar="pine",preferred_language=""}) {
+  return {id,email,display_name,role,avatar,preferred_language};
+}
+async function account(state,action,data,token,user,method) {
+  if (action==="me" && method==="PATCH") {
+    requireUser(user);
+    const name=String(data.display_name ?? user.display_name).trim();
+    const avatar=data.avatar ?? user.avatar ?? "pine";
+    const language=data.preferred_language ?? user.preferred_language ?? "";
+    if (!name || name.length>80) invalid("display_name","Enter a name up to 80 characters.");
+    if (!Object.hasOwn(colors,avatar)) invalid("avatar","Choose an avatar color.");
+    if (!["","en","ru","kk"].includes(language)) invalid("preferred_language","Choose a supported language.");
+    Object.assign(user,{display_name:name,avatar,preferred_language:language});
+    return publicUser(user);
+  }
+  if (action==="password" && method==="POST") {
+    requireUser(user);
+    const current=String(data.current_password || "");
+    const next=String(data.new_password || "");
+    if (await passwordDigest(user.salt,current)!==user.hash)
+      invalid("current_password","The current password is incorrect.");
+    if (next===current) invalid("new_password","Choose a different password.");
+    if (next.length<8 || next.length>128 || /^\d+$/.test(next) || next.trim()!==next)
+      invalid("new_password","Use 8–128 characters, including a non-number, without surrounding spaces.");
+    user.salt=crypto.randomUUID();
+    user.hash=await passwordDigest(user.salt,next);
+    for (const key of Object.keys(state.sessions)) {
+      if (state.sessions[key]===user.id) delete state.sessions[key];
+    }
+    const session=crypto.randomUUID();
+    state.sessions[session]=user.id;
+    return {user:publicUser(user),token:session};
+  }
   if (action==="me" || action==="logout") {
     requireUser(user);
     if (action==="me") return publicUser(user);
@@ -134,7 +166,7 @@ export async function demoRequest(method,path,{json,form,demoReaderOwner},token)
       return readerRequest(state,user,parts,url.searchParams,"GET",{});
     }
     switch(parts[0]) {
-      case "auth": return account(state,parts[1],data,token,user);
+      case "auth": return account(state,parts[1],data,token,user,method);
       case "languages": return state.languages;
       case "genres": return state.genres;
       case "books": return bookRequest(state,user,parts,url.searchParams,data);
@@ -144,10 +176,8 @@ export async function demoRequest(method,path,{json,form,demoReaderOwner},token)
       case "author": return authorRequest(state,user,parts,method,data);
       case "reader": return readerRequest(state,user,parts,url.searchParams,method,data);
       case "orders": return orderRequest(state,user,parts[1],data);
-      case "library": return state.orders.filter(o=>o.user===user.id && o.status==="success").map(o=>{
-        const book=findBook(state,o.book_id);
-        return {...card(state,book),book_id:book.id,progress:state.progress[user.id+"-"+book.id] || null,granted_at:o.granted_at};
-      }).sort((a,b)=>(b.progress?.updated_at || "").localeCompare(a.progress?.updated_at || "") || b.granted_at.localeCompare(a.granted_at));
+      case "wishlist": return wishlistRequest(state,user,method,parts[1]);
+      case "library": return library(state,user);
     }
     fail(404,"NOT_FOUND","Page not found.");
   });

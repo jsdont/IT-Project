@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My profile · Multilingual Books</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="main" class="container profile-page">
+    <h1>My profile</h1>
+    <div id="load-state"></div>
+    <div id="profile" hidden>
+      <aside class="profile-summary" aria-label="Account summary">
+        <div class="identity">
+          <div id="portrait" aria-hidden="true"></div>
+          <div>
+            <span id="role"></span>
+            <h2 id="name"></h2>
+            <span id="email"></span>
+          </div>
+        </div>
+        <a href="library.html"><span>My library</span><span id="count"></span></a>
+        <a href="author/profile.html" id="author-link" hidden>Author profile <span aria-hidden="true">→</span></a>
+      </aside>
+      <div class="profile-sections">
+        <p class="banner" id="mock-note" hidden>Static preview. Switch to the live app or local demo to make changes.</p>
+        <form id="personal">
+          <h2>Personal details</h2>
+          <div class="details-grid">
+            <div class="field">
+              <label for="display-name">Display name</label>
+              <input id="display-name" name="display_name" type="text" autocomplete="nickname" maxlength="80" required>
+            </div>
+            <div class="field">
+              <label for="preferred-language">Preferred reading language</label>
+              <select id="preferred-language" name="preferred_language" aria-describedby="language-help">
+                <option value="">Original language</option>
+                <option value="en">English</option>
+                <option value="ru">Русский</option>
+                <option value="kk">Қазақша</option>
+              </select>
+              <small class="hint" id="language-help">For new books, when available.</small>
+            </div>
+          </div>
+          <fieldset class="field">
+            <legend>Avatar color</legend>
+            <div id="colors"></div>
+          </fieldset>
+          <div class="field-error form-error" role="alert"></div>
+          <button class="btn btn-primary" type="submit">Save profile</button>
+        </form>
+        <form id="reading">
+          <h2>Reading preferences</h2>
+          <fieldset class="field">
+            <legend>Page theme</legend>
+            <div class="page-themes">
+              <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+              <label><input type="radio" name="theme" value="sepia"><span>Sepia</span></label>
+              <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+            </div>
+          </fieldset>
+          <div class="type-grid">
+            <div class="field">
+              <label for="font-family">Typeface</label>
+              <select name="font_family" id="font-family">
+                <option value="serif">Serif</option>
+                <option value="sans">Sans</option>
+                <option value="mono">Mono</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="font-size">Text size <output for="font-size" id="size-label"></output></label>
+              <input type="range" id="font-size" name="font_size" min="14" max="28" step="1">
+            </div>
+            <div class="field">
+              <label for="line-height">Line spacing <output for="line-height" id="spacing-label"></output></label>
+              <input type="range" id="line-height" name="line_height" min="1.2" max="2" step=".01">
+            </div>
+          </div>
+          <p id="preview" aria-label="Reader preview">At first light Aru stopped where the road climbed out of the hollow.</p>
+          <div class="field-error form-error" role="alert"></div>
+          <button class="btn btn-primary" type="submit">Save reading preferences</button>
+        </form>
+        <details id="security">
+          <summary>Change password</summary>
+          <form id="password">
+            <input type="text" name="username" autocomplete="username" hidden readonly>
+            <div class="field">
+              <label for="current-password">Current password</label>
+              <input id="current-password" type="password" name="current_password" autocomplete="current-password" required>
+            </div>
+            <div class="details-grid">
+              <div class="field">
+                <label for="new-password">New password</label>
+                <input id="new-password" type="password" name="new_password" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="password-help" required>
+                <small class="hint" id="password-help">Use at least 8 characters.</small>
+              </div>
+              <div class="field">
+                <label for="confirm-password">Confirm new password</label>
+                <input id="confirm-password" type="password" name="confirm_password" autocomplete="new-password" required>
+              </div>
+            </div>
+            <div class="field-error form-error" role="alert"></div>
+            <button class="btn btn-primary" type="submit">Update password</button>
+          </form>
+        </details>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="js/pages/profile.js"></script>
+</body>
+</html>

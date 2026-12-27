@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><title>Лев и собачка · Лев Толстой</title>
+<rect width="400" height="600" fill="#7d302a"/>
+<ellipse cx="244" cy="373" rx="167" ry="167" fill="#d8673c" transform="rotate(0 244 373)" opacity="1"/>
+<ellipse cx="255" cy="355" rx="145" ry="145" fill="#ef9e50" transform="rotate(0 255 355)" opacity="1"/>
+<ellipse cx="275" cy="346" rx="99" ry="99" fill="#ffcf79" transform="rotate(0 275 346)" opacity="1"/>
+<g transform="translate(275.0 258.0) scale(0.9) rotate(-8)">
+<path d="M-19 -6 Q-7 -8 0 0 Q3 -9 18 -10 Q6 -6 1 5 Q-5 -1 -19 -6" fill="#7d302a" opacity="1"/>
+</g>
+<g transform="translate(311.9 242.7) scale(0.5760000000000001) rotate(-8)">
+<path d="M-19 -6 Q-7 -8 0 0 Q3 -9 18 -10 Q6 -6 1 5 Q-5 -1 -19 -6" fill="#7d302a" opacity="1"/>
+</g>
+<g transform="translate(297.5 271.5) scale(0.5040000000000001) rotate(-8)">
+<path d="M-19 -6 Q-7 -8 0 0 Q3 -9 18 -10 Q6 -6 1 5 Q-5 -1 -19 -6" fill="#7d302a" opacity="1"/>
+</g>
+<path d="M0 600V317L30 286L16 310L98 248L86 276L167 265L143 280L199 296L234 371L211 421L232 416L192 485L215 512L149 500L147 543L96 516L90 580Z" fill="#51212a" opacity="1"/>
+<path d="M0 360L76 288L49 337L144 278L120 334L177 299L149 365L197 392L169 413L198 447L159 461L161 494L87 463L79 519L26 459L10 488L0 456Z" fill="#a94029" opacity="1"/>
+<path d="M0 358L68 310L28 365L130 300L105 359L169 320L147 423L186 453L133 433L134 478L71 425L51 457L0 418Z" fill="#562029" opacity="1"/>
+<ellipse cx="144" cy="331" rx="24" ry="28" fill="#e68a40" transform="rotate(-30 144 331)" opacity="1"/>
+<ellipse cx="144" cy="335" rx="15" ry="20" fill="#5a2224" transform="rotate(-30 144 335)" opacity="1"/>
+<path d="M150 333L179 302L210 312L238 380L275 418L250 467L212 475L167 442L151 416L123 414L136 394L108 392L143 375Z" fill="#ee9641" opacity="1"/>
+<path d="M167 330L194 306L206 311L237 373L271 413L209 401L175 368Z" fill="#f8c463" opacity="1"/>
+<path d="M205 403L258 411L276 429L256 463L221 483L181 454L168 416Z" fill="#f6d998" opacity="1"/>
+<path d="M238 416L272 413L267 432L254 441Z" fill="#472428" opacity="1"/>
+<path d="M251 429Q257 462 219 450M170 356Q183 376 210 360" fill="none" stroke="#583025" stroke-width="5" opacity="1"/>
+<path d="M166 347Q189 353 212 340" fill="none" stroke="#f7d99c" stroke-width="4" opacity="1"/>
+<path d="M210 427L104 428" fill="none" stroke="#ffe098" stroke-width="1.4" opacity="1"/>
+<path d="M210 433L114 444" fill="none" stroke="#ffe098" stroke-width="1.4" opacity="1"/>
+<path d="M210 439L124 460" fill="none" stroke="#ffe098" stroke-width="1.4" opacity="1"/>
+<path d="M210 445L134 476" fill="none" stroke="#ffe098" stroke-width="1.4" opacity="1"/>
+<ellipse cx="221" cy="423" rx="2" ry="2" fill="#713125" transform="rotate(0 221 423)" opacity="1"/>
+<ellipse cx="207" cy="421" rx="2" ry="2" fill="#713125" transform="rotate(0 207 421)" opacity="1"/>
+<ellipse cx="217" cy="433" rx="2" ry="2" fill="#713125" transform="rotate(0 217 433)" opacity="1"/>
+<ellipse cx="233" cy="436" rx="2" ry="2" fill="#713125" transform="rotate(0 233 436)" opacity="1"/>
+<path d="M0 494Q130 532 268 533L400 509V600H0Z" fill="#2f1f26" opacity="1"/>
+<path d="M12 517Q104 506 148 518L216 533Q238 537 224 556L0 554Z" fill="#ffdc99" opacity="1"/>
+<path d="M189 553q-4 -17 -13 -20" fill="none" stroke="#a65b35" stroke-width="3" opacity="1"/>
+<path d="M170 553q-4 -17 -13 -20" fill="none" stroke="#a65b35" stroke-width="3" opacity="1"/>
+<path d="M151 553q-4 -17 -13 -20" fill="none" stroke="#a65b35" stroke-width="3" opacity="1"/>
+<path d="M282 546L285 486L292 467L278 457L270 432L293 433L313 412L333 410L354 441L332 459L356 507Q377 517 377 483Q392 524 355 522L366 539L326 547L309 499L307 544Z" fill="#fff0bf" opacity="1"/>
+<path d="M321 418Q325 410 342 396L345 418L361 435L347 460L330 447Z" fill="#6e3627" opacity="1"/>
+<path d="M331 473L354 492L346 525L320 496Z" fill="#683127" opacity="1"/>
+<path d="M291 474L337 459" fill="none" stroke="#af492e" stroke-width="5" opacity="1"/>
+<ellipse cx="313" cy="429" rx="5" ry="5" fill="#351e23" transform="rotate(0 313 429)" opacity="1"/>
+<ellipse cx="272" cy="430" rx="7" ry="5" fill="#351e23" transform="rotate(-14 272 430)" opacity="1"/>
+<text x="200" y="54" fill="#fff0c5" text-anchor="middle" font-family="Georgia,serif" font-weight="normal" font-size="25" textLength="168" lengthAdjust="spacingAndGlyphs">Лев Толстой</text>
+<path d="M100 70H187 M213 70H300" fill="none" stroke="#efb865" stroke-width="1.35" opacity="1"/>
+<path d="M192 70l8 -4 8 4-8 4Z" fill="#efb865" opacity="1"/>
+<text x="200" y="134" fill="#fff0c5" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="61" textLength="127" lengthAdjust="spacingAndGlyphs">Лев</text>
+<text x="200" y="192" fill="#fff0c5" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="61" textLength="286" lengthAdjust="spacingAndGlyphs">и собачка</text>
+<defs><pattern id="dust" width="137" height="131" patternUnits="userSpaceOnUse">
+<path d="M3 77l2 -.6M44 113l2 -.6M11 68l2 -.6M14 68l3 -.6M8 83l2 -.6M133 82l2 -.6M106 90l1 -.6M16 24l2 -.6M10 107l3 -.6M102 124l1 -.6M131 94l1 -.6M16 103l1 -.6M65 13l2 -.6M67 81l3 -.6M60 120l2 -.6M55 123l2 -.6M127 52l3 -.6M23 58l2 -.6M107 122l3 -.6M102 54l1 -.6M135 106l2 -.6M86 1l2 -.6M49 96l1 -.6M93 31l1 -.6M61 106l3 -.6M136 13l1 -.6M105 12l2 -.6M45 115l2 -.6M115 94l2 -.6M3 34l1 -.6M64 53l1 -.6M34 98l3 -.6M34 78l1 -.6M76 57l2 -.6M1 120l1 -.6M106 37l2 -.6M4 61l1 -.6M130 82l2 -.6M134 110l2 -.6M15 7l3 -.6M128 14l1 -.6M108 125l1 -.6M35 114l1 -.6M78 57l2 -.6M54 90l1 -.6M95 102l2 -.6M1 55l2 -.6M118 53l2 -.6M122 67l1 -.6M23 26l3 -.6M130 79l3 -.6M77 9l1 -.6M82 85l1 -.6M52 6l1 -.6M48 106l3 -.6M49 69l2 -.6M107 10l2 -.6M62 89l1 -.6M125 114l3 -.6M102 118l1 -.6M134 109l3 -.6M8 109l3 -.6M89 44l2 -.6M54 109l1 -.6M103 24l2 -.6M78 20l2 -.6M39 100l3 -.6M7 42l2 -.6M91 105l1 -.6M68 59l3 -.6M59 33l1 -.6M122 22l2 -.6M29 83l1 -.6M10 5l2 -.6M8 10l3 -.6M54 60l2 -.6M116 44l1 -.6M96 56l1 -.6M44 13l1 -.6M83 84l1 -.6M45 67l3 -.6M56 52l3 -.6M104 127l1 -.6M116 115l1 -.6M63 4l3 -.6M31 129l2 -.6M58 130l2 -.6M114 13l2 -.6M106 40l2 -.6M54 47l3 -.6M17 83l2 -.6M42 29l1 -.6M2 78l3 -.6M78 105l1 -.6M49 26l3 -.6M88 89l1 -.6M40 115l1 -.6M40 0l1 -.6M96 89l2 -.6M26 17l3 -.6M134 123l2 -.6M5 37l1 -.6M124 28l1 -.6M133 113l2 -.6M47 49l2 -.6M112 114l1 -.6M61 6l2 -.6M67 53l2 -.6M19 72l3 -.6M10 107l2 -.6M36 68l3 -.6M87 34l2 -.6M75 64l1 -.6M0 118l3 -.6M21 15l2 -.6M43 78l3 -.6M54 64l2 -.6M100 107l2 -.6M32 42l1 -.6M13 96l3 -.6M81 28l2 -.6M98 122l3 -.6M47 87l3 -.6M102 114l1 -.6M6 1l1 -.6M40 16l3 -.6M28 20l3 -.6M24 22l3 -.6M57 38l2 -.6M99 19l2 -.6M126 53l3 -.6M60 77l2 -.6M44 38l1 -.6M79 12l1 -.6M29 122l2 -.6M129 105l1 -.6M107 78l1 -.6M96 118l2 -.6M12 86l3 -.6M5 122l2 -.6M80 109l1 -.6M135 24l1 -.6M67 66l2 -.6M85 9l3 -.6M129 88l2 -.6M74 79l2 -.6M114 124l3 -.6M26 57l2 -.6M54 121l2 -.6M64 52l3 -.6M3 25l3 -.6M129 54l2 -.6M84 40l1 -.6M130 33l2 -.6M86 120l2 -.6M97 91l1 -.6M6 38l2 -.6M61 66l2 -.6M96 55l1 -.6M63 110l2 -.6" fill="none" stroke="#ffffff" stroke-width="0.75" opacity="0.16"/>
+<path d="M109 44l2 -.6M39 32l1 -.6M58 106l3 -.6M42 23l2 -.6M40 63l3 -.6M95 3l3 -.6M42 59l1 -.6M65 130l2 -.6M102 4l2 -.6M54 121l3 -.6M122 61l2 -.6M28 13l1 -.6M120 44l1 -.6M92 121l1 -.6M111 90l1 -.6M74 115l2 -.6M67 10l1 -.6M16 59l1 -.6M57 71l3 -.6M19 99l3 -.6M136 46l3 -.6M62 87l3 -.6M59 72l3 -.6M132 41l2 -.6M37 95l1 -.6M118 118l2 -.6M75 91l2 -.6M48 5l3 -.6M91 45l2 -.6M134 47l2 -.6M43 8l1 -.6M52 105l1 -.6M61 40l3 -.6M134 35l1 -.6M122 111l3 -.6M114 69l2 -.6M56 90l2 -.6M133 65l2 -.6M33 94l3 -.6M66 126l1 -.6M135 69l3 -.6M131 30l3 -.6M98 7l2 -.6M71 45l3 -.6M104 18l2 -.6M64 0l1 -.6M84 122l1 -.6M56 117l2 -.6M94 13l3 -.6M3 104l3 -.6M23 103l2 -.6M46 84l2 -.6M1 54l2 -.6M63 112l2 -.6M54 11l2 -.6M64 66l1 -.6M105 21l1 -.6M44 7l2 -.6M84 128l2 -.6M132 93l1 -.6M18 18l1 -.6M122 115l2 -.6M41 98l2 -.6M45 93l1 -.6M9 94l1 -.6M65 73l2 -.6M56 109l3 -.6M9 33l1 -.6M68 19l3 -.6M48 86l2 -.6M51 3l2 -.6M127 66l2 -.6M93 39l2 -.6M82 84l2 -.6M103 70l2 -.6M100 99l1 -.6M127 106l3 -.6M26 24l2 -.6M130 15l1 -.6M51 7l1 -.6M31 27l2 -.6M12 9l1 -.6M113 37l3 -.6M62 23l1 -.6M111 74l3 -.6M106 44l1 -.6M101 20l2 -.6M116 71l1 -.6M134 57l3 -.6M34 73l3 -.6M46 78l1 -.6M58 73l3 -.6M20 43l1 -.6M93 2l1 -.6M3 84l1 -.6M57 37l2 -.6M120 126l3 -.6M49 107l1 -.6M36 75l1 -.6M119 127l2 -.6M0 59l2 -.6M21 70l2 -.6M8 74l2 -.6M71 75l2 -.6M23 0l3 -.6M0 114l2 -.6M18 109l1 -.6M4 3l2 -.6M62 127l1 -.6M107 36l2 -.6M38 49l3 -.6M5 27l3 -.6M58 39l2 -.6M50 37l3 -.6M136 44l3 -.6M130 20l1 -.6M135 61l1 -.6M100 20l1 -.6M65 15l2 -.6M31 21l2 -.6M9 49l2 -.6M60 88l1 -.6M33 51l1 -.6M79 108l2 -.6M31 15l3 -.6M76 57l2 -.6M4 34l3 -.6M95 52l1 -.6M27 60l1 -.6M71 94l2 -.6M134 76l2 -.6M43 22l3 -.6M133 119l1 -.6M122 32l3 -.6M118 47l2 -.6M134 95l3 -.6M8 36l1 -.6M134 126l2 -.6M100 84l1 -.6M53 118l2 -.6M120 63l3 -.6M65 127l1 -.6M96 53l3 -.6M84 98l1 -.6M69 120l3 -.6M120 110l3 -.6M127 54l3 -.6M39 21l2 -.6M133 103l1 -.6M134 107l2 -.6M101 40l2 -.6M51 86l1 -.6M82 75l3 -.6M64 43l1 -.6M125 65l1 -.6M69 111l3 -.6M20 55l2 -.6M79 71l1 -.6M134 63l3 -.6M100 1l3 -.6" fill="none" stroke="#2b1208" stroke-width="0.75" opacity="0.16"/>
+</pattern></defs><rect width="400" height="600" fill="url(#dust)"/>
+<rect x="11" y="11" width="378" height="578" fill="none" stroke="#efb865" stroke-width="1.5" opacity=".72"/></svg>

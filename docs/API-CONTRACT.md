@@ -295,6 +295,18 @@
 | 25 | GET | /books/{id}/demand/ | 🔓 | US-10B | BE-16 | FE-14 |
 | 26 | GET | /author/books/{id}/stats/ | ✍️ | US-11 (R2) | BE-20 | FE-17 |
 
+## Local additions to the original release
+
+The following routes require authentication and use the existing `/api/v1` prefix.
+
+| Method | Path | Behaviour |
+|---|---|---|
+| GET, PATCH | `/auth/me/` | Returns a user including `avatar` and `preferred_language`. PATCH accepts either field and `display_name`. Email and role are read-only. |
+| POST | `/auth/password/` | Accepts `current_password` and `new_password`. Returns the user and a replacement token. The old token expires immediately. |
+| GET | `/wishlist/` | Lists the signed-in user's saved published books in catalog card format, newest addition first. |
+| PUT, DELETE | `/wishlist/{book_id}/` | Adds or removes the book. A successful request returns 204, including repeat requests. Buying a saved title preserves the entry. |
+| GET | `/library/` | Adds `segment_count` for the saved edition or the original, plus `progress.segment_order` when a position exists. The progress object remains null for a new purchase. |
+
 ## Implementation notes (BE-19 reconciliation with the code)
 
 The code matches the contract above. Behaviour the contract leaves open, as implemented:

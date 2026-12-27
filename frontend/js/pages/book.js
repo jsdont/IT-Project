@@ -4,7 +4,8 @@ import { href } from "../config.js";
 import { renderDemand } from "../demand.js";
 import { renderHeader } from "../header.js";
 import { readerLink, validBookId } from "../shelf.js";
-import { coverImg, el, formatPrice, renderEmpty, renderError, renderLoading } from "../ui.js";
+import { wishButton } from "../wishlist.js";
+import { classicInfo, coverImg, el, formatPrice, renderEmpty, renderError, renderLoading } from "../ui.js";
 
 renderHeader("catalog");
 const id = validBookId();
@@ -130,7 +131,10 @@ async function load() {
           el("h1", { lang: book.original_language }, book.title),
           el("p", { class: "detail-author" }, `By ${book.author_name}`),
           el("p", { class: "detail-price" }, formatPrice(book.price, book.currency)),
-          el("p", { class: "book-description" }, book.description), actions, notice,
+          el("p", { class: "book-description" }, book.description),
+          el("div", { class: "shop-actions" }, [
+            actions, book.status === "published" ? wishButton(book) : null,
+          ]), notice,
         ]),
       ]),
       el("section", { class: "language-section" }, [
@@ -143,6 +147,14 @@ async function load() {
         demand,
       ])
     );
+    classicInfo(book.title, book.author_name).then(info => {
+      if (!info) return;
+      const link = (url, label) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, label);
+      host.querySelector(".detail-info").append(el("p", {class:"book-sources"}, [
+        link(info.source, "Text source"), " · ",
+        info.translation_source ? link(info.translation_source, "English edition") : "Second-language text translated for this demo",
+      ]));
+    });
     if (book.status === "published") renderDemand(demand, id, book.missing_languages);
     if (location.hash === "#buy") {
       if (isLoggedIn() || book.owned || book.is_mine) forgetBuyHash();

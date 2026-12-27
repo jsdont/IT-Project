@@ -6,6 +6,15 @@ Readers can find a book, read a free sample and make one simulated purchase to u
 
 Rassul owns the Django REST Framework and SQLite backend. Doni owns the HTML, CSS and JavaScript frontend. The [master plan](docs/MASTER-PLAN.md) and [API contract](docs/API-CONTRACT.md) describe Release 1.
 
+## Local catalog and reader update
+
+The default catalog has 24 bilingual titles. The two original demo books still support the defense walkthrough. The [22 additional works](docs/CLASSICS.md) include illustrated covers, text sources, samples and matching passages in two languages per book.
+
+- Search by title or author, then filter by language or genre. The home page shows up to three books in progress.
+- Use the heart on a book to save it to your personal wishlist. Buying a book keeps it on the list. A reader can open purchased books there, and authors can open their own work.
+- Open **My library** to filter by reading status. The percentage uses the saved passage number in the current edition. The final passage counts as completed.
+- Open the profile from the header to edit your display name, avatar color, preferred reading language, reading settings and password. The saved position and language take precedence when resuming a book.
+
 ## Run the full application on Windows
 
 Double-click `start-project.cmd` with Python 3.10–3.13 installed. It starts or reuses Django on port 8000 and the frontend on port 5500, then opens the live application. The first run on a fresh checkout installs the backend dependencies and seeds a new SQLite database. Later runs preserve your users, books and purchases. To start or check both servers without opening a browser, run `.\start-project.cmd -NoBrowser` from PowerShell.
@@ -23,7 +32,7 @@ From the repository root, choose one of these launchers. Use a modern browser.
 | Mode | Open | Where the data lives |
 |---|---|---|
 | Full application | [Django application](http://127.0.0.1:5500/?demo=0) | Django and SQLite. Start the API using the steps below. |
-| Standalone browser demo | [Local demo](http://127.0.0.1:5500/?demo=1) | IndexedDB in the current browser profile. Accounts, purchases, uploads and reading progress persist between visits. A fresh browser profile starts with the two example books. Use made-up credentials when registering. |
+| Standalone browser demo | [Local demo](http://127.0.0.1:5500/?demo=1) | IndexedDB in the current browser profile. Accounts, purchases, uploads and reading progress persist between visits. The browser demo adds missing classics to the two example books and keeps existing user data. Use made-up credentials when registering. |
 | Static API examples | [Contract fixtures](http://127.0.0.1:5500/?mock=1) | Fixed JSON responses in `frontend/mocks/`. Use `mockerr=<CODE>` for write requests or `mockerrget=<CODE>` for reads to preview error states. |
 
 The selected mode persists as you navigate. Switching modes clears the active login. The payment dialog simulates success, failure and cancellation. All amounts are test values.
@@ -41,6 +50,7 @@ py -3.12 -m venv .venv
 Copy-Item .env.example .env
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py seed_demo
+.\.venv\Scripts\python.exe manage.py seed_classics
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
 
@@ -54,6 +64,7 @@ python -m pip install -r requirements.txt
 cp .env.example .env
 python manage.py migrate
 python manage.py seed_demo
+python manage.py seed_classics
 python manage.py runserver 127.0.0.1:8000
 ```
 
@@ -80,6 +91,7 @@ Run these from `backend/` with the virtual environment active. On Windows you ca
 | Command | Effect |
 |---|---|
 | `python manage.py seed_demo` | Creates missing demo accounts and books. Keeps existing books and account activity. |
+| `python manage.py seed_classics` | Adds the missing classics. The Windows launcher runs this when starting Django. |
 | `python manage.py seed_demo --with-broken` | Also creates *Broken Mapping Test* and grants it to `reader1`. Its Russian edition lacks `B3-S3`, allowing you to test the alignment error. |
 | `python manage.py seed_demo --reset` | Deletes the `@demo.local` accounts and associated data, then rebuilds the fixtures. Book IDs can change. Use on a disposable demo database. Add `--with-broken` to include the alignment test. |
 
@@ -92,5 +104,4 @@ Run these from `backend/` with the virtual environment active. On Windows you ca
 ## BACKLOG-LATER
 
 - Release 2 proposes author statistics for successful test sales and openings by language. The backend already records book-open events.
-- The library’s **Continue** action shows a segment key such as `B1-S2`. Showing a passage number would require its order in the library response.
 - Other ideas outside Release 1 include side-by-side reading, machine translation, EPUB import, real payments, social login, password recovery, email, interface localisation and public hosting. The current interface is in English and the supported content languages are English, Russian and Kazakh.

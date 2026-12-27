@@ -135,6 +135,7 @@ try {
             Invoke-Checked $venvPython @('-m','pip','--disable-pip-version-check','install','-r','requirements.txt')
             Invoke-Checked $venvPython @('manage.py','migrate','--noinput')
             if ($newDatabase) { Invoke-Checked $venvPython @('manage.py','seed_demo') }
+            Invoke-Checked $venvPython @('manage.py','seed_classics')
         } finally { Pop-Location }
         $started += Start-LocalService $venvPython @('manage.py','runserver','127.0.0.1:8000','--noreload') $backend 8000
     }

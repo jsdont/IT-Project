@@ -291,7 +291,9 @@ async function start() {
     book = detail;
     applySettings(profile);
     try { localStorage.setItem("mb_reader_settings", JSON.stringify(settings)); } catch { /* storage unavailable */ }
-    const targetLanguage = query.get("lang") || progress?.language || book.original_language;
+    const preferred = getUser()?.preferred_language;
+    const preferredEdition = book.editions?.find(item => item.language === preferred);
+    const targetLanguage = query.get("lang") || progress?.language || preferredEdition?.language || book.original_language;
     let edition;
     try {
       edition = await getEdition(targetLanguage);

@@ -8,7 +8,28 @@ from .models import AuthorProfile, User
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "email", "display_name", "role"]
+        fields = ["id", "email", "display_name", "role", "avatar", "preferred_language"]
+        read_only_fields = ["id", "email", "role"]
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False, min_length=8, max_length=128)
+
+    def validate(self, attrs):
+        user = self.context["user"]
+        if not user.check_password(attrs["current_password"]):
+            raise serializers.ValidationError({"current_password": "The current password is incorrect."})
+        new = attrs["new_password"]
+        if new == attrs["current_password"]:
+            raise serializers.ValidationError({"new_password": "Choose a different password."})
+        if new != new.strip():
+            raise serializers.ValidationError({"new_password": "Remove spaces at the start or end."})
+        try:
+            password_validation.validate_password(new, user=user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"new_password": list(exc.messages)})
+        return attrs
 
 
 class RegisterSerializer(serializers.Serializer):

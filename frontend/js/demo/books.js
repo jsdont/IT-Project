@@ -43,6 +43,45 @@ export function card(state,book) {
     genre:book.genre,price:book.price,currency:"USD",cover_url:coverUrl(book),
     languages:book.editions.map(ed=>ed.language), original_language:book.original_language};
 }
+
+export function wishlistRequest(state,user,method,id) {
+  // Older saved demo sessions do not yet have a wishlist.
+  state.wishlist ??= [];
+  const bookId = Number(id);
+  const matches = item => item.user === user.id && item.book_id === bookId;
+  if (method === "GET" && !id) {
+    const books = new Map(state.books.filter(b=>b.status==="published").map(b=>[b.id,b]));
+    return state.wishlist.filter(item=>item.user===user.id && books.has(item.book_id))
+      .map(item=>card(state,books.get(item.book_id)));
+  }
+  if (method === "PUT" && id) {
+    if (findBook(state,bookId).status !== "published") fail(404,"NOT_FOUND","Book not found.");
+    if (!state.wishlist.some(matches)) state.wishlist.unshift({user:user.id,book_id:bookId});
+    return null;
+  }
+  if (method === "DELETE" && id) {
+    state.wishlist = state.wishlist.filter(item=>!matches(item));
+    return null;
+  }
+  fail(404,"NOT_FOUND","Page not found.");
+}
+
+export function library(state,user) {
+  const books = new Map(state.books.map(book=>[book.id,book]));
+  return state.orders.filter(o=>o.user===user.id && o.status==="success").map(order=>{
+    const book = books.get(order.book_id);
+    const saved = state.progress[user.id+"-"+book.id];
+    const edition = editionFor(book,saved?.language);
+    const segment = saved && edition.segments.find(s=>s.key===saved.segment_key);
+    return {
+      ...card(state,book), book_id:book.id, granted_at:order.granted_at,
+      segment_count:edition.segments.length,
+      progress:saved ? {...saved,segment_order:segment?.order ?? null} : null,
+    };
+  }).sort((a,b)=>(b.progress?.updated_at || "").localeCompare(a.progress?.updated_at || "") ||
+    b.granted_at.localeCompare(a.granted_at));
+}
+
 export function mapping(book) {
   const editions=book.editions.map(ed=>ed.language);
   const keys=new Set(book.editions.flatMap(ed=>ed.segments.map(seg=>seg.key)));
