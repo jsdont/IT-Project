@@ -123,11 +123,30 @@ const demoCovers = new Map([
   ["A. Nurlan/Steppe Morning", "steppe-cover.webp"],
   ["S. Bekova/Аул под звёздами", "aul-cover.webp"],
 ]);
+let editionIndex;
+export async function classicInfo(title, authorName) {
+  if (!editionIndex) {
+    editionIndex = fetch(new URL("../assets/classics/catalog.json", import.meta.url))
+      .then(response => response.ok ? response.json() : []).catch(() => []);
+  }
+  return (await editionIndex).find(item => item.title === title && item.author === authorName);
+}
+
 export function coverImg(url, title, authorName) {
   const fallback = demoCovers.get(authorName + "/" + title);
   const source = url ? new URL(url, API_BASE).href :
     new URL("../assets/" + (fallback || "placeholder-cover.svg"), import.meta.url).href;
-  return el("img", {class:"cover", src:source, alt:url || fallback ? `Cover of ${title}` : "", loading:"lazy"});
+  const img = el("img", {class:"cover", src:source, alt:url || fallback ? `Cover of ${title}` : "", loading:"lazy"});
+  img.addEventListener("error", () => {
+    img.src = new URL("../assets/placeholder-cover.svg", import.meta.url).href;
+    img.alt = "";
+  }, { once: true });
+  if (!url && !fallback) classicInfo(title, authorName).then(info => {
+    if (!info) return;
+    img.src = new URL("../assets/classics/" + info.slug + ".svg", import.meta.url).href;
+    img.alt = "Cover of " + title;
+  });
+  return img;
 }
 
 export function debounce(fn, ms) {

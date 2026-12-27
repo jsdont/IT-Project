@@ -1,5 +1,7 @@
+import re
+
 from django.conf import settings
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -228,11 +230,14 @@ class BookListView(APIView):
             raise ApiError(400, "VALIDATION_ERROR", "Invalid input.", {"q": ["At most 100 characters."]})
         qs = Book.objects.filter(status=Book.Status.PUBLISHED)
         if q:
-            qs = qs.filter(
-                Q(title__icontains=q)
-                | Q(author__author_profile__pen_name__icontains=q)
-                | Q(author__display_name__icontains=q)
-            )
+            # SQLite LIKE folds only ASCII. Django's SQLite REGEXP supports Unicode.
+            lookup, term = "icontains", q
+            if connection.vendor == "sqlite" and not q.isascii():
+                lookup, term = "iregex", re.escape(q)
+            matches = Q()
+            for field in ("title", "author__author_profile__pen_name", "author__display_name"):
+                matches |= Q(**{f"{field}__{lookup}": term})
+            qs = qs.filter(matches)
         language = (params.get("language") or "").strip()
         if language:
             qs = qs.filter(editions__language_id=language)

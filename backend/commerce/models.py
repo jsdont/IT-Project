@@ -42,3 +42,11 @@ class Entitlement(models.Model):
 
     def __str__(self):
         return f"{self.user_id} -> {self.book_id}"
+
+
+class WishlistItem(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="wishlist_items")
+    book = models.ForeignKey("catalog.Book", on_delete=models.CASCADE, related_name="wishlist_items")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "book"], name="uniq_wishlist_item")]

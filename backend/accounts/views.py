@@ -9,7 +9,13 @@ from core.exceptions import ApiError
 from core.permissions import IsAuthenticatedApi, IsAuthor
 
 from .models import AuthorProfile, User
-from .serializers import AuthorProfileSerializer, LoginSerializer, RegisterSerializer, UserSerializer
+from .serializers import (
+    AuthorProfileSerializer,
+    ChangePasswordSerializer,
+    LoginSerializer,
+    RegisterSerializer,
+    UserSerializer,
+)
 
 
 class RegisterView(APIView):
@@ -64,10 +70,35 @@ class LogoutView(APIView):
 
 
 class MeView(APIView):
+    schema_serializer = UserSerializer
     permission_classes = [IsAuthenticatedApi]
 
     def get(self, request):
         return Response(UserSerializer(request.user).data)
+
+    def patch(self, request):
+        ser = UserSerializer(request.user, data=request.data, partial=True)
+        ser.is_valid(raise_exception=True)
+        for field, value in ser.validated_data.items():
+            setattr(request.user, field, value)
+        request.user.save(update_fields=ser.validated_data.keys())
+        return Response(ser.data)
+
+
+class ChangePasswordView(APIView):
+    schema_serializer = ChangePasswordSerializer
+    permission_classes = [IsAuthenticatedApi]
+
+    @transaction.atomic
+    def post(self, request):
+        user = User.objects.select_for_update().get(pk=request.user.pk)
+        ser = ChangePasswordSerializer(data=request.data, context={"user": user})
+        ser.is_valid(raise_exception=True)
+        user.set_password(ser.validated_data["new_password"])
+        user.save(update_fields=["password"])
+        Token.objects.filter(user=user).delete()
+        token = Token.objects.create(user=user)
+        return Response({"user": UserSerializer(user).data, "token": token.key})
 
 
 class AuthorProfileView(APIView):

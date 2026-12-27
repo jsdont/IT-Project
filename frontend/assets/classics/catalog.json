@@ -1,0 +1,162 @@
+[
+  {
+    "slug": "queen",
+    "title": "Пиковая дама",
+    "author": "Александр Пушкин",
+    "price": "3.99",
+    "source": "https://ru.wikisource.org/wiki/Пиковая_дама_(Пушкин)",
+    "translation_source": "https://www.gutenberg.org/ebooks/13437"
+  },
+  {
+    "slug": "match",
+    "title": "The Little Match Girl",
+    "author": "Hans Christian Andersen",
+    "price": "1.49",
+    "source": "https://www.gutenberg.org/ebooks/1597"
+  },
+  {
+    "slug": "sail",
+    "title": "Парус",
+    "author": "Михаил Лермонтов",
+    "price": "0.49",
+    "source": "https://ru.wikisource.org/wiki/Парус_(Лермонтов)"
+  },
+  {
+    "slug": "tiger",
+    "title": "The Tiger",
+    "author": "William Blake",
+    "price": "0.49",
+    "source": "https://www.gutenberg.org/ebooks/1934"
+  },
+  {
+    "slug": "shark",
+    "title": "Акула",
+    "author": "Лев Толстой",
+    "price": "0.99",
+    "source": "https://ru.wikisource.org/wiki/Вторая_русская_книга_для_чтения_(Лев_Толстой)#АКУЛА_(Рассказ)"
+  },
+  {
+    "slug": "hare",
+    "title": "The Hare and the Tortoise",
+    "author": "Aesop",
+    "price": "0.79",
+    "source": "https://www.gutenberg.org/ebooks/11339"
+  },
+  {
+    "slug": "winter-morning",
+    "title": "Зимнее утро",
+    "author": "Александр Пушкин",
+    "price": "0.69",
+    "source": "https://ru.wikisource.org/wiki/Зимнее_утро_(Пушкин)"
+  },
+  {
+    "slug": "bet",
+    "title": "Пари",
+    "author": "Антон Чехов",
+    "price": "1.99",
+    "source": "https://ru.wikisource.org/wiki/Пари_(Чехов)",
+    "translation_source": "https://www.gutenberg.org/ebooks/13437"
+  },
+  {
+    "slug": "princess",
+    "title": "The Real Princess",
+    "author": "Hans Christian Andersen",
+    "price": "0.99",
+    "source": "https://www.gutenberg.org/ebooks/1597"
+  },
+  {
+    "slug": "cloak",
+    "title": "Шинель",
+    "author": "Николай Гоголь",
+    "price": "3.99",
+    "source": "https://ru.wikisource.org/wiki/Шинель_(Гоголь)/ПСС_1938_(СО)",
+    "translation_source": "https://www.gutenberg.org/ebooks/13437"
+  },
+  {
+    "slug": "swan",
+    "title": "Лебедь, Щука и Рак",
+    "author": "Иван Крылов",
+    "price": "0.49",
+    "source": "https://ru.wikisource.org/wiki/Лебедь,_Щука_и_Рак_(Крылов)"
+  },
+  {
+    "slug": "lion-dog",
+    "title": "Лев и собачка",
+    "author": "Лев Толстой",
+    "price": "0.99",
+    "source": "https://ru.wikisource.org/wiki/Лев_и_собачка_(Толстой)"
+  },
+  {
+    "slug": "grandson",
+    "title": "The Old Man and His Grandson",
+    "author": "Brothers Grimm",
+    "price": "0.79",
+    "source": "https://www.gutenberg.org/ebooks/2591"
+  },
+  {
+    "slug": "vanka",
+    "title": "Ванька",
+    "author": "Антон Чехов",
+    "price": "1.49",
+    "source": "https://ru.wikisource.org/wiki/Ванька_(Чехов,_1886)",
+    "translation_source": "https://www.gutenberg.org/ebooks/13437"
+  },
+  {
+    "slug": "dragonfly",
+    "title": "Стрекоза и Муравей",
+    "author": "Иван Крылов",
+    "price": "0.69",
+    "source": "https://ru.wikisource.org/wiki/Стрекоза_и_Муравей_(Крылов)"
+  },
+  {
+    "slug": "prisoner",
+    "title": "Узник",
+    "author": "Александр Пушкин",
+    "price": "0.49",
+    "source": "https://ru.wikisource.org/wiki/Узник_(Пушкин)"
+  },
+  {
+    "slug": "lion",
+    "title": "The Lion and the Mouse",
+    "author": "Aesop",
+    "price": "0.79",
+    "source": "https://www.gutenberg.org/ebooks/11339"
+  },
+  {
+    "slug": "christmas",
+    "title": "Ёлка и свадьба",
+    "author": "Фёдор Достоевский",
+    "price": "1.99",
+    "source": "https://ru.wikisource.org/wiki/Ёлка_и_свадьба_(Достоевский)",
+    "translation_source": "https://www.gutenberg.org/ebooks/13437"
+  },
+  {
+    "slug": "cliff",
+    "title": "Утёс",
+    "author": "Михаил Лермонтов",
+    "price": "0.49",
+    "source": "https://ru.wikisource.org/wiki/Утёс_(Лермонтов)"
+  },
+  {
+    "slug": "stone",
+    "title": "Косточка",
+    "author": "Лев Толстой",
+    "price": "0.79",
+    "source": "https://ru.wikisource.org/wiki/Первая_русская_книга_для_чтения#КОСТОЧКА_(Быль)"
+  },
+  {
+    "slug": "darling",
+    "title": "Душечка",
+    "author": "Антон Чехов",
+    "price": "2.49",
+    "source": "https://ru.wikisource.org/wiki/Душечка_(Чехов)",
+    "translation_source": "https://www.gutenberg.org/ebooks/13437"
+  },
+  {
+    "slug": "crow-fox",
+    "title": "Ворона и Лисица",
+    "author": "Иван Крылов",
+    "price": "0.69",
+    "source": "https://ru.wikisource.org/wiki/Ворона_и_Лисица_(Крылов)"
+  }
+]

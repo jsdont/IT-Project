@@ -27,6 +27,14 @@ class US02CatalogTests(APITestCase):
     def test_us02_search_by_author(self):
         self.assertEqual(self.ids("/api/v1/books/?q=bekova"), {self.aul.id})
 
+    def test_us02_cyrillic_search_ignores_case_and_treats_punctuation_literally(self):
+        story = make_book(self.nurlan, title="Пиковая дама")
+        self.bekova.author_profile.pen_name = "Антон Чехов"
+        self.bekova.author_profile.save()
+        self.assertEqual(self.ids("/api/v1/books/?q=пиковая"), {story.id})
+        self.assertEqual(self.ids("/api/v1/books/?q=чЕХОВ&language=kk"), {self.aul.id})
+        self.assertEqual(self.ids("/api/v1/books/?q=пик.вая"), set())
+
     def test_us02_filter_language_and_genre_and(self):
         self.assertEqual(self.ids("/api/v1/books/?language=ru"), {self.steppe.id, self.aul.id})
         self.assertEqual(self.ids("/api/v1/books/?language=ru&genre=fiction"), {self.steppe.id})

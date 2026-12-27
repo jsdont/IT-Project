@@ -31,12 +31,25 @@ class User(AbstractUser):
         READER = "reader", "Reader"
         AUTHOR = "author", "Author"
 
+    class Avatar(models.TextChoices):
+        PINE = "pine", "Pine"
+        OCEAN = "ocean", "Ocean"
+        PLUM = "plum", "Plum"
+        CLAY = "clay", "Clay"
+        HONEY = "honey", "Honey"
+        SLATE = "slate", "Slate"
+
     username = None
     first_name = None
     last_name = None
     email = models.EmailField("email address", max_length=254, unique=True)
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.READER)
     display_name = models.CharField(max_length=80)
+    avatar = models.CharField(max_length=8, choices=Avatar.choices, default=Avatar.PINE)
+    preferred_language = models.CharField(
+        max_length=2, blank=True, default="",
+        choices=[("", "Original"), ("en", "English"), ("ru", "Русский"), ("kk", "Қазақша")],
+    )
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["display_name"]
